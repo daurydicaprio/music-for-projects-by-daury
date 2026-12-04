@@ -1,0 +1,9 @@
+[project]
+name = "music-for-projects-by-daury"
+version = "1.0.0"
+description = "Identidades sonoras, bucles de espera y SFX para podcasts, lives y videos generados por síntesis DSP y masterizados a 48 kHz / 24 bits."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0.0",
+    "scipy>=1.14.0",
+]
