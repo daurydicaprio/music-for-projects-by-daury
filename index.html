@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music for Projects by Daury — Biblioteca Sonora</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-hover: #1a2030;
+      --border: #232a3b;
+      --text: #eef2f8;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 110px;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong { color: var(--text); }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .search-wrap { position: relative; }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 16px 12px 42px;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus { border-color: var(--accent); }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+    .filter-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .project-section {
+      margin-bottom: 34px;
+      background: rgba(19, 23, 34, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .project-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .project-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .project-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .project-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .palette-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .palette-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 10px;
+    }
+
+    .track-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .track-card:hover { background: var(--surface-hover); }
+
+    .track-card.playing {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .play-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #06101a;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-weight: 700;
+      transition: transform 0.1s;
+    }
+
+    .play-btn:hover { transform: scale(1.06); }
+
+    .track-info { min-width: 0; flex: 1; }
+
+    .track-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .track-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+    }
+
+    .download-btn {
+      color: var(--text-muted);
+      text-decoration: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .download-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 19, 29, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+      display: none;
+      z-index: 50;
+    }
+
+    .player-bar.visible { display: block; }
+
+    .player-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 2fr auto;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .now-playing { min-width: 0; }
+
+    .now-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .now-project { font-size: 0.78rem; color: var(--text-muted); }
+
+    .player-controls { display: flex; flex-direction: column; gap: 6px; }
+
+    .player-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seekbar { flex: 1; accent-color: var(--accent); cursor: pointer; }
+
+    .player-right { display: flex; align-items: center; gap: 10px; }
+
+    .volume-slider { width: 80px; accent-color: var(--accent); }
+
+    @media (max-width: 760px) {
+      .player-inner { grid-template-columns: 1fr; gap: 10px; }
+      .player-right { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Music for Projects by Daury</h1>
+        <p class="subtitle">Identidades sonoras, fondos en bucle y SFX (48 kHz / 24-bit WAV) organizados por proyecto.</p>
+      </div>
+      <div class="stats" id="stats"></div>
+    </header>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Buscar por nombre, uso, instrumento o proyecto (ej. bossa, logo, arpa, whoosh)..."
+        />
+      </div>
+      <div class="filters" id="filters"></div>
+    </div>
+
+    <main id="library"></main>
+  </div>
+
+  <div class="player-bar" id="playerBar">
+    <div class="player-inner">
+      <div class="now-playing">
+        <div class="now-title" id="nowTitle">-</div>
+        <div class="now-project" id="nowProject">-</div>
+      </div>
+
+      <div class="player-controls">
+        <div class="player-buttons">
+          <button class="icon-btn" id="prevBtn" title="Anterior">⏮</button>
+          <button class="play-btn" id="mainPlayBtn" title="Reproducir / Pausar">▶</button>
+          <button class="icon-btn" id="nextBtn" title="Siguiente">⏭</button>
+          <button class="icon-btn" id="loopBtn" title="Repetir en bucle">🔁</button>
+        </div>
+        <div class="progress-row">
+          <span id="currentTime">0:00</span>
+          <input type="range" id="seekbar" class="seekbar" min="0" max="100" value="0" step="0.1" />
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-right">
+        <span style="font-size: 0.85rem;">🔊</span>
+        <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.05" value="0.9" />
+        <a id="nowDownload" class="download-btn" download title="Descargar WAV original">⬇</a>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio"></audio>
+  <script src="catalog.js"></script>
+  <script>
+    const catalog = window.SOUND_CATALOG || { projects: [], totalTracks: 0, totalSizeFormatted: "0 B" };
+    const state = {
+      activeProject: "all",
+      query: "",
+      flatTracks: [],
+      currentIndex: -1,
+      loop: false,
+    };
+
+    const audio = document.getElementById("audio");
+    const statsEl = document.getElementById("stats");
+    const filtersEl = document.getElementById("filters");
+    const libraryEl = document.getElementById("library");
+    const searchInput = document.getElementById("searchInput");
+
+    const playerBar = document.getElementById("playerBar");
+    const nowTitle = document.getElementById("nowTitle");
+    const nowProject = document.getElementById("nowProject");
+    const nowDownload = document.getElementById("nowDownload");
+    const mainPlayBtn = document.getElementById("mainPlayBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const loopBtn = document.getElementById("loopBtn");
+    const seekbar = document.getElementById("seekbar");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationEl = document.getElementById("duration");
+    const volumeSlider = document.getElementById("volumeSlider");
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, "0")}`;
+    }
+
+    function renderStats() {
+      statsEl.innerHTML = `
+        <div class="stat-pill"><strong>${catalog.projects.length}</strong> proyectos</div>
+        <div class="stat-pill"><strong>${catalog.totalTracks}</strong> sonidos</div>
+        <div class="stat-pill"><strong>${catalog.totalSizeFormatted}</strong> total</div>
+      `;
+    }
+
+    function renderFilters() {
+      const buttons = [
+        `<button class="filter-btn ${state.activeProject === "all" ? "active" : ""}" data-project="all">
+          Todos (${catalog.totalTracks})
+        </button>`,
+      ];
+
+      for (const proj of catalog.projects) {
+        const isActive = state.activeProject === proj.id;
+        buttons.push(`
+          <button class="filter-btn ${isActive ? "active" : ""}" data-project="${proj.id}">
+            <span class="dot" style="background: ${proj.color}"></span>
+            ${proj.label} (${proj.count})
+          </button>
+        `);
+      }
+
+      filtersEl.innerHTML = buttons.join("");
+      filtersEl.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeProject = btn.dataset.project;
+          renderFilters();
+          renderLibrary();
+        });
+      });
+    }
+
+    function getFilteredProjects() {
+      const q = state.query.trim().toLowerCase();
+      return catalog.projects
+        .filter((p) => state.activeProject === "all" || p.id === state.activeProject)
+        .map((p) => {
+          const tracks = p.tracks.filter((t) => {
+            if (!q) return true;
+            return (
+              t.name.toLowerCase().includes(q) ||
+              t.filename.toLowerCase().includes(q) ||
+              (t.note && t.note.toLowerCase().includes(q)) ||
+              p.label.toLowerCase().includes(q) ||
+              p.description.toLowerCase().includes(q)
+            );
+          });
+          return { ...p, tracks };
+        })
+        .filter((p) => p.tracks.length > 0);
+    }
+
+    function renderLibrary() {
+      const filtered = getFilteredProjects();
+      state.flatTracks = [];
+
+      if (filtered.length === 0) {
+        libraryEl.innerHTML = `<div class="empty-state">No se encontraron sonidos para "${state.query}".</div>`;
+        return;
+      }
+
+      const currentTrackPath = audio.dataset.currentPath || "";
+
+      const html = filtered
+        .map((proj) => {
+          const paletteHtml = (proj.palette || [])
+            .map((item) => `<span class="palette-chip">${item}</span>`)
+            .join("");
+
+          const cards = proj.tracks
+            .map((track) => {
+              const flatIdx = state.flatTracks.length;
+              state.flatTracks.push({ ...track, projectLabel: proj.label });
+              const isPlaying = currentTrackPath === track.path;
+              const playIcon = isPlaying && !audio.paused ? "⏸" : "▶";
+
+              return `
+                <div class="track-card ${isPlaying ? "playing" : ""}" data-path="${track.path}">
+                  <button class="play-btn" data-index="${flatIdx}" title="Reproducir">
+                    ${playIcon}
+                  </button>
+                  <div class="track-info">
+                    <div class="track-name" title="${track.filename}">${track.name}</div>
+                    ${track.note ? `<div class="track-note" title="${track.note}">${track.note}</div>` : ""}
+                    <div class="track-meta">
+                      <span class="badge">${track.ext}</span>
+                      <span>${track.sizeFormatted}</span>
+                    </div>
+                  </div>
+                  <a class="download-btn" href="${encodeURI(track.path)}" download="${track.filename}" title="Descargar ${track.filename}">
+                    ⬇
+                  </a>
+                </div>
+              `;
+            })
+            .join("");
+
+          return `
+            <section class="project-section">
+              <div class="project-header">
+                <div class="project-title-wrap">
+                  <span class="dot" style="background: ${proj.color}; width: 10px; height: 10px;"></span>
+                  <h2 class="project-title">${proj.label}</h2>
+                  <span class="badge">${proj.tracks.length}</span>
+                </div>
+              </div>
+              <p class="project-desc">${proj.description}</p>
+              ${paletteHtml ? `<div class="palette-list">${paletteHtml}</div>` : ""}
+              <div class="track-grid">${cards}</div>
+            </section>
+          `;
+        })
+        .join("");
+
+      libraryEl.innerHTML = html;
+
+      libraryEl.querySelectorAll(".play-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playIndex(Number(btn.dataset.index));
+        });
+      });
+    }
+
+    function playIndex(idx) {
+      const track = state.flatTracks[idx];
+      if (!track) return;
+
+      if (audio.dataset.currentPath === track.path) {
+        if (audio.paused) audio.play();
+        else audio.pause();
+        return;
+      }
+
+      state.currentIndex = idx;
+      audio.dataset.currentPath = track.path;
+      audio.src = encodeURI(track.path);
+      audio.play();
+
+      playerBar.classList.add("visible");
+      nowTitle.textContent = track.name;
+      nowProject.textContent = `${track.projectLabel} · ${track.sizeFormatted}`;
+      nowDownload.href = encodeURI(track.path);
+      nowDownload.download = track.filename;
+      renderLibrary();
+    }
+
+    function syncPlayUI() {
+      mainPlayBtn.textContent = audio.paused ? "▶" : "⏸";
+      renderLibrary();
+    }
+
+    mainPlayBtn.addEventListener("click", () => {
+      if (!audio.src) return;
+      if (audio.paused) audio.play();
+      else audio.pause();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (state.flatTracks.length === 0) return;
+      playIndex((state.currentIndex - 1 + state.flatTracks.length) % state.flatTracks.length);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.flatTracks.length === 0) return;
+      playIndex((state.currentIndex + 1) % state.flatTracks.length);
+    });
+
+    loopBtn.addEventListener("click", () => {
+      state.loop = !state.loop;
+      audio.loop = state.loop;
+      loopBtn.classList.toggle("active", state.loop);
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      audio.volume = Number(volumeSlider.value);
+    });
+
+    seekbar.addEventListener("input", () => {
+      if (Number.isFinite(audio.duration)) {
+        audio.currentTime = (Number(seekbar.value) / 100) * audio.duration;
+      }
+    });
+
+    audio.addEventListener("play", syncPlayUI);
+    audio.addEventListener("pause", syncPlayUI);
+    audio.addEventListener("ended", () => {
+      if (!state.loop && state.flatTracks.length > 0) {
+        playIndex((state.currentIndex + 1) % state.flatTracks.length);
+      }
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+      durationEl.textContent = formatTime(audio.duration);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        seekbar.value = ((audio.currentTime / audio.duration) * 100).toFixed(1);
+      }
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderLibrary();
+    });
+
+    renderStats();
+    renderFilters();
+    renderLibrary();
+  </script>
+</body>
+</html>

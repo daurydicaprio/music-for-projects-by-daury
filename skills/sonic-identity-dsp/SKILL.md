@@ -13,6 +13,7 @@ Usa esta skill cuando necesites crear desde cero la identidad sonora de un proye
 2. **Especificación técnica única:** Exporta siempre en **WAV estéreo, 48 000 Hz, 24 bits (`pcm_s24le`)**, normalizado por dos pasadas con `loudnorm` (`I=-16.0:TP=-1.5:LRA=11.0:linear=true`) y `0` muestras recortadas.
 3. **Bucles sin cortes ni clics:** Calcula el BPM y el número de compases para que la duración sea exacta, y renderiza la reverberación por convolución (`scipy.signal.oaconvolve`) sobre un **buffer duplicado (`2 × N`)** tomando la segunda mitad.
 4. **Convención de nombres:** `NN-tipo-descripcion-corta.wav` en minúsculas con guiones dentro de `projects/<nn>-<slug>/`.
+5. **Documentación y catálogo obligatorios:** Cada carpeta `projects/<nn>-<slug>/` debe incluir un `README.md` con su concepto, paleta tímbrica (instrumentos permitidos/prohibidos, BPM, tonalidad) y tabla de uso por pista. Al terminar de generar o modificar audios, ejecuta `python3 update_catalog.py` para actualizar la biblioteca web (`catalog.js`).
 
 ## Piezas estándar de una identidad completa
 

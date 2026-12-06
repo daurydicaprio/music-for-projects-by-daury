@@ -16,8 +16,24 @@ music-for-projects-by-daury/
 │   ├── 05-edicion-y-lives/           # SFX universales para edición de video y streaming
 │   └── 06-referencias-groove-107bpm/ # Pruebas de estilo groove funk/pop a 107 BPM
 ├── scripts/                          # Generadores DSP en Python + masterización con ffmpeg
-└── skills/
-    └── sonic-identity-dsp/           # Skill y referencias para replicar este sistema en nuevos proyectos
+├── skills/
+│   └── sonic-identity-dsp/           # Skill y referencias para replicar este sistema en nuevos proyectos
+├── index.html                        # Reproductor web de la biblioteca (por proyecto + descarga)
+├── catalog.js                        # Catálogo autogenerado para index.html
+└── update_catalog.py                 # Regenera catalog.js desde projects/*/README.md y .wav
+```
+
+Cada carpeta dentro de `projects/` incluye su propio `README.md` con la paleta sonora, reglas e inventario de uso.
+
+## Biblioteca web
+
+Para abrir la biblioteca localmente:
+```bash
+python3 -m http.server 8000
+```
+Y cada vez que agregues o modifiques pistas, actualiza el catálogo antes de hacer commit:
+```bash
+python3 update_catalog.py
 ```
 
 ## Requisitos y uso rápido
