@@ -53,3 +53,11 @@ python3 update_catalog.py
 ## Cómo crear la identidad de un proyecto nuevo
 
 Consulta la skill en [skills/sonic-identity-dsp/SKILL.md](skills/sonic-identity-dsp/SKILL.md) y sus guías en [skills/sonic-identity-dsp/references/](skills/sonic-identity-dsp/references/).
+
+<!-- REPO_STATS_START -->
+## Tamaño del repositorio
+
+- **Proyectos activos:** 8 (67 pistas finales en la web)
+- **Tamaño de pistas finales:** 428.2 MB
+- **Tamaño total del repositorio (sin `.git`/`.venv`):** 535.1 MB (52.3% del límite recomendado de 1.0 GB en GitHub / GitHub Pages)
+<!-- REPO_STATS_END -->

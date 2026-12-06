@@ -18,6 +18,7 @@ PROJECT_COLORS = {
     "05-edicion-y-lives": "#ef4444",
     "06-referencias-groove-107bpm": "#64748b",
     "07-vibloner": "#ec4899",
+    "08-daury-dicaprio": "#eab308",
 }
 
 
@@ -123,11 +124,46 @@ def build_catalog() -> dict:
     }
 
 
+def update_readme_stats(catalog: dict) -> None:
+    """Updates the repository size & quota summary in the root README.md."""
+    readme_path = ROOT / "README.md"
+    if not readme_path.is_file():
+        return
+
+    # Total tracked/project working size (excluding .git and .venv)
+    work_bytes = sum(
+        p.stat().st_size
+        for p in ROOT.rglob("*")
+        if p.is_file() and ".git" not in p.parts and ".venv" not in p.parts
+    )
+    limit_gb = 1024 * 1024 * 1024
+    pct = (work_bytes / limit_gb) * 100.0
+
+    block = (
+        "<!-- REPO_STATS_START -->\n"
+        "## Tamaño del repositorio\n\n"
+        f"- **Proyectos activos:** {len(catalog['projects'])} ({catalog['totalTracks']} pistas finales en la web)\n"
+        f"- **Tamaño de pistas finales:** {catalog['totalSizeFormatted']}\n"
+        f"- **Tamaño total del repositorio (sin `.git`/`.venv`):** {format_size(work_bytes)} "
+        f"({pct:.1f}% del límite recomendado de 1.0 GB en GitHub / GitHub Pages)\n"
+        "<!-- REPO_STATS_END -->"
+    )
+
+    content = readme_path.read_text(encoding="utf-8")
+    pattern = re.compile(r"<!-- REPO_STATS_START -->.*?<!-- REPO_STATS_END -->", re.DOTALL)
+    if pattern.search(content):
+        new_content = pattern.sub(block, content)
+    else:
+        new_content = content.rstrip() + "\n\n" + block + "\n"
+    readme_path.write_text(new_content, encoding="utf-8")
+
+
 def main() -> None:
     catalog = build_catalog()
     js_path = ROOT / "catalog.js"
     js_content = f"window.SOUND_CATALOG = {json.dumps(catalog, ensure_ascii=False, indent=2)};\n"
     js_path.write_text(js_content, encoding="utf-8")
+    update_readme_stats(catalog)
     print(
         f"Catálogo actualizado: {catalog['totalTracks']} sonidos en "
         f"{len(catalog['projects'])} proyectos ({catalog['totalSizeFormatted']})."

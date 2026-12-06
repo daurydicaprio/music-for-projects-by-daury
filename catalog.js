@@ -1,8 +1,8 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-06T12:30:36.472607+00:00",
-  "totalTracks": 57,
-  "totalSizeBytes": 389360490,
-  "totalSizeFormatted": "371.3 MB",
+  "generatedAt": "2026-12-06T12:40:31.904651+00:00",
+  "totalTracks": 67,
+  "totalSizeBytes": 449024520,
+  "totalSizeFormatted": "428.2 MB",
   "projects": [
     {
       "id": "01-finanzas-con-libertad",
@@ -617,6 +617,111 @@ window.SOUND_CATALOG = {
           "note": "Cierre de episodio, curso o transmisión en vivo",
           "sizeBytes": 3960102,
           "sizeFormatted": "3.8 MB"
+        }
+      ]
+    },
+    {
+      "id": "08-daury-dicaprio",
+      "label": "08 — Daury DiCaprio (El Taller & Marca Personal)",
+      "description": "Identidad sonora principal de Daury DiCaprio: marca personal que integra finanzas personales, IA, diseño, tecnología, Academia, Recursos, Productos Recomendados y el programa en vivo El Taller (donde muestra cómo usa la tecnología para producir contenido). Inspirada en el groove original de referencia (`107 BPM` chill-funk / Rhodes).",
+      "palette": [
+        "Tempo: 84–107 BPM (tempo insignia: 107 BPM)",
+        "Tonalidad / Modo: Mi Mayor / Do♯ menor (Emaj9 – C#m9 – Amaj9 – B6)",
+        "Instrumentos permitidos: rhodes_chord (Rhodes cálido con trémolo estéreo), fingered_bass (bajo redondo), guitar_stab (guitarra limpia con stabs rítmicos), studio_kick, tight_snare, crisp_hat, warm_bell.",
+        "Instrumentos prohibidos: Supersaws cyber (Techdicto), timbales/cuerdas de tensión (Racionalitico) o cuencos zen (Racionadicto)."
+      ],
+      "color": "#eab308",
+      "count": 10,
+      "tracks": [
+        {
+          "name": "00-logo-daury-dicaprio",
+          "filename": "00-logo-daury-dicaprio.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/00-logo-daury-dicaprio.wav",
+          "note": "Cortinilla principal / logo de marca personal (5 s)",
+          "sizeBytes": 1440102,
+          "sizeFormatted": "1.4 MB"
+        },
+        {
+          "name": "01-intro-el-taller",
+          "filename": "01-intro-el-taller.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/01-intro-el-taller.wav",
+          "note": "Apertura energética para el live El Taller y videos principales (107 BPM)",
+          "sizeBytes": 5167950,
+          "sizeFormatted": "4.9 MB"
+        },
+        {
+          "name": "02-fondo-taller-chill-funk-loop",
+          "filename": "02-fondo-taller-chill-funk-loop.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/02-fondo-taller-chill-funk-loop.wav",
+          "note": "Cama chill-funk despejada para hablar mientras construyes en vivo (bucle, 107 BPM)",
+          "sizeBytes": 10335798,
+          "sizeFormatted": "9.9 MB"
+        },
+        {
+          "name": "03-fondo-academia-recursos-loop",
+          "filename": "03-fondo-academia-recursos-loop.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/03-fondo-academia-recursos-loop.wav",
+          "note": "Cama cálida de Rhodes y bajo para lecciones de Academia, recursos y explicaciones (bucle, 60 s)",
+          "sizeBytes": 17280102,
+          "sizeFormatted": "16.5 MB"
+        },
+        {
+          "name": "04-espera-el-taller-live-loop",
+          "filename": "04-espera-el-taller-live-loop.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/04-espera-el-taller-live-loop.wav",
+          "note": "Sala de espera (Starting Soon) insignia de El Taller a 107 BPM (bucle)",
+          "sizeBytes": 10335798,
+          "sizeFormatted": "9.9 MB"
+        },
+        {
+          "name": "05-espera-brand-lounge-loop",
+          "filename": "05-espera-brand-lounge-loop.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/05-espera-brand-lounge-loop.wav",
+          "note": "Sala de espera (Starting Soon) neo-soul lounge más relajada a 84 BPM (bucle)",
+          "sizeBytes": 9874386,
+          "sizeFormatted": "9.4 MB"
+        },
+        {
+          "name": "06-transicion-seccion",
+          "filename": "06-transicion-seccion.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/06-transicion-seccion.wav",
+          "note": "Transición limpia entre bloques (Academia, Recursos, Compras, Demos)",
+          "sizeBytes": 576102,
+          "sizeFormatted": "562.6 KB"
+        },
+        {
+          "name": "07-pleca-recurso-recomendado",
+          "filename": "07-pleca-recurso-recomendado.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/07-pleca-recurso-recomendado.wav",
+          "note": "Destello cálido al recomendar un producto, herramienta o recurso",
+          "sizeBytes": 374502,
+          "sizeFormatted": "365.7 KB"
+        },
+        {
+          "name": "08-alerta-taller-chat",
+          "filename": "08-alerta-taller-chat.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/08-alerta-taller-chat.wav",
+          "note": "Aviso amigable para mensajes o preguntas del chat en El Taller",
+          "sizeBytes": 403302,
+          "sizeFormatted": "393.8 KB"
+        },
+        {
+          "name": "09-outro-daury-dicaprio",
+          "filename": "09-outro-daury-dicaprio.wav",
+          "ext": "wav",
+          "path": "projects/08-daury-dicaprio/09-outro-daury-dicaprio.wav",
+          "note": "Cierre de episodio, clase o transmisión en vivo",
+          "sizeBytes": 3875988,
+          "sizeFormatted": "3.7 MB"
         }
       ]
     }
