@@ -1,8 +1,8 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-06T12:19:19.832314+00:00",
-  "totalTracks": 46,
-  "totalSizeBytes": 322904784,
-  "totalSizeFormatted": "307.9 MB",
+  "generatedAt": "2026-12-06T12:30:36.472607+00:00",
+  "totalTracks": 57,
+  "totalSizeBytes": 389360490,
+  "totalSizeFormatted": "371.3 MB",
   "projects": [
     {
       "id": "01-finanzas-con-libertad",
@@ -503,6 +503,120 @@ window.SOUND_CATALOG = {
           "note": "Pista de referencia limpia",
           "sizeBytes": 5190438,
           "sizeFormatted": "4.9 MB"
+        }
+      ]
+    },
+    {
+      "id": "07-vibloner",
+      "label": "07 — VIBLONER",
+      "description": "Identidad sonora para VIBLONER: tutoriales, cursos, lives y futuros podcasts sobre creación de contenido, marketing, Figma, diseño UX/UI, programación básica, Linux, servidores VPS/hosting (CloudPanel, EasyPanel, Dokploy), edición de video, artículos y uso práctico de IA (agentes CLI, Claude Code, Codex, etc.).",
+      "palette": [
+        "Tempo: 80–108 BPM",
+        "Tonalidad / Modo: La♭ Mayor / Fa menor (Abmaj9 – Fm9 – Dbmaj9 – Eb6)",
+        "Instrumentos permitidos: synth_crystal_keys (teclado eléctrico cristalino con chorus estéreo), synth_wood_pluck (pluck orgánico-digital tipo kalimba/marimba), synth_air_pad (pad aireado limpio), synth_round_sub (sub-bajo redondo), percusión minimalista de estudio (synth_soft_kick, synth_rim_click, synth_brush_hat).",
+        "Instrumentos prohibidos: Supersaws agresivos (Techdicto), cuerdas dramáticas de noticiero (Racionalitico), cuencos zen (Racionadicto) o guitarra folclórica acústica (Finanzas Con Libertad)."
+      ],
+      "color": "#ec4899",
+      "count": 11,
+      "tracks": [
+        {
+          "name": "00-logo-vibloner",
+          "filename": "00-logo-vibloner.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/00-logo-vibloner.wav",
+          "note": "Cortinilla de marca / logo inicial de VIBLONER (5 s)",
+          "sizeBytes": 1440102,
+          "sizeFormatted": "1.4 MB"
+        },
+        {
+          "name": "01-intro-tutorial",
+          "filename": "01-intro-tutorial.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/01-intro-tutorial.wav",
+          "note": "Apertura dinámica para cursos, tutoriales y videos",
+          "sizeBytes": 4652406,
+          "sizeFormatted": "4.4 MB"
+        },
+        {
+          "name": "02-fondo-coding-focus-loop",
+          "filename": "02-fondo-coding-focus-loop.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/02-fondo-coding-focus-loop.wav",
+          "note": "Cama minimalista y enfocada para lives de VPS, Linux, código o Figma (bucle 60 s)",
+          "sizeBytes": 17280102,
+          "sizeFormatted": "16.5 MB"
+        },
+        {
+          "name": "03-fondo-podcast-charla-loop",
+          "filename": "03-fondo-podcast-charla-loop.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/03-fondo-podcast-charla-loop.wav",
+          "note": "Cama cálida con keys cristalinos para podcast o explicaciones largas (bucle 60 s)",
+          "sizeBytes": 17280102,
+          "sizeFormatted": "16.5 MB"
+        },
+        {
+          "name": "04-espera-creative-studio-loop",
+          "filename": "04-espera-creative-studio-loop.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/04-espera-creative-studio-loop.wav",
+          "note": "Sala de espera (Starting Soon) estilo creative studio a 108 BPM (bucle)",
+          "sizeBytes": 10240098,
+          "sizeFormatted": "9.8 MB"
+        },
+        {
+          "name": "05-espera-deep-work-lofi-loop",
+          "filename": "05-espera-deep-work-lofi-loop.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/05-espera-deep-work-lofi-loop.wav",
+          "note": "Sala de espera (Starting Soon) estilo deep work / maker a 84 BPM (bucle)",
+          "sizeBytes": 9874386,
+          "sizeFormatted": "9.4 MB"
+        },
+        {
+          "name": "06-transicion-capitulo",
+          "filename": "06-transicion-capitulo.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/06-transicion-capitulo.wav",
+          "note": "Transición aireada entre módulos, capítulos o pantallas",
+          "sizeBytes": 633702,
+          "sizeFormatted": "618.8 KB"
+        },
+        {
+          "name": "07-terminal-comando-ok",
+          "filename": "07-terminal-comando-ok.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/07-terminal-comando-ok.wav",
+          "note": "Confirmación limpia estilo terminal/UI (deploy exitoso, comando o paso listo)",
+          "sizeBytes": 288102,
+          "sizeFormatted": "281.3 KB"
+        },
+        {
+          "name": "08-ui-tip-destacado",
+          "filename": "08-ui-tip-destacado.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/08-ui-tip-destacado.wav",
+          "note": "Destello suave para resaltar un atajo de Figma, prompt de IA o tip clave",
+          "sizeBytes": 374502,
+          "sizeFormatted": "365.7 KB"
+        },
+        {
+          "name": "09-alerta-pregunta-live",
+          "filename": "09-alerta-pregunta-live.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/09-alerta-pregunta-live.wav",
+          "note": "Aviso amigable para preguntas del chat o superchat durante un live",
+          "sizeBytes": 432102,
+          "sizeFormatted": "422.0 KB"
+        },
+        {
+          "name": "10-outro-vibloner",
+          "filename": "10-outro-vibloner.wav",
+          "ext": "wav",
+          "path": "projects/07-vibloner/10-outro-vibloner.wav",
+          "note": "Cierre de episodio, curso o transmisión en vivo",
+          "sizeBytes": 3960102,
+          "sizeFormatted": "3.8 MB"
         }
       ]
     }

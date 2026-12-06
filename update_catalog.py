@@ -17,6 +17,7 @@ PROJECT_COLORS = {
     "04-racionadicto": "#8b5cf6",
     "05-edicion-y-lives": "#ef4444",
     "06-referencias-groove-107bpm": "#64748b",
+    "07-vibloner": "#ec4899",
 }
 
 
