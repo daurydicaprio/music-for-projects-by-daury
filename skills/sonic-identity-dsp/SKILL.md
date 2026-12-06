@@ -9,11 +9,14 @@ Usa esta skill cuando necesites crear desde cero la identidad sonora de un proye
 
 ## Reglas de oro
 
-1. **Nunca uses la misma paleta tímbrica entre proyectos distintos.** Antes de escribir código, define qué familia instrumental pertenece al proyecto y qué instrumentos quedan *prohibidos* (ej.: si es tecnología, prohibido el piano de fieltro; si es política/documental, prohibidos los pads de meditación).
+1. **Prohibido repetir "piano / teclado" por defecto:** Nunca uses el mismo timbre protagonista entre proyectos. Si un proyecto anterior ya usa piano, Rhodes o teclas, el nuevo proyecto debe explorar **otras familias instrumentales** (vientos/flautas con aire, saxofón/brass expresivo, órgano Hammond, guitarra Karplus-Strong, electrónica/house/arpegios FM o percusión melódica) y declarar explícitamente qué instrumentos quedan *prohibidos*.
 2. **Especificación técnica única:** Exporta siempre en **WAV estéreo, 48 000 Hz, 24 bits (`pcm_s24le`)**, normalizado por dos pasadas con `loudnorm` (`I=-16.0:TP=-1.5:LRA=11.0:linear=true`) y `0` muestras recortadas.
 3. **Bucles sin cortes ni clics:** Calcula el BPM y el número de compases para que la duración sea exacta, y renderiza la reverberación por convolución (`scipy.signal.oaconvolve`) sobre un **buffer duplicado (`2 × N`)** tomando la segunda mitad.
 4. **Convención de nombres:** `NN-tipo-descripcion-corta.wav` en minúsculas con guiones dentro de `projects/<nn>-<slug>/`.
-5. **Documentación y catálogo obligatorios:** Cada carpeta `projects/<nn>-<slug>/` debe incluir un `README.md` con su concepto, paleta tímbrica (instrumentos permitidos/prohibidos, BPM, tonalidad) y tabla de uso por pista. Al terminar de generar o modificar audios, ejecuta `python3 update_catalog.py` para actualizar la biblioteca web (`catalog.js`).
+5. **Documentación, README raíz y catálogo obligatorios:**
+   - Crea `projects/<nn>-<slug>/README.md` con concepto, paleta tímbrica (permitidos/prohibidos, BPM, tonalidad) y tabla de uso por pista.
+   - Agrega el proyecto al árbol del `README.md` raíz y a `PROJECT_COLORS` en `update_catalog.py`.
+   - Ejecuta `python3 update_catalog.py` para regenerar `catalog.js` y actualizar el conteo de tamaño total del repositorio en `README.md`.
 
 ## Piezas estándar de una identidad completa
 

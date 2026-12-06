@@ -14,7 +14,9 @@ music-for-projects-by-daury/
 │   ├── 03-racionalitico/             # Política y análisis (broadcast/documental, 92–108 BPM)
 │   ├── 04-racionadicto/              # Sabiduría, filosofía y reflexión (zen/cuencos/arpa, 60–80 BPM)
 │   ├── 05-edicion-y-lives/           # SFX universales para edición de video y streaming
-│   └── 06-referencias-groove-107bpm/ # Pruebas de estilo groove funk/pop a 107 BPM
+│   ├── 06-referencias-groove-107bpm/ # Pruebas de estilo groove funk/pop a 107 BPM
+│   ├── 07-vibloner/                  # Tutoriales, cursos, VPS, UX/UI, IA y lives (80–108 BPM)
+│   └── 08-daury-dicaprio/            # Marca personal, El Taller, Academia y Recursos (107 BPM)
 ├── scripts/                          # Generadores DSP en Python + masterización con ffmpeg
 ├── skills/
 │   └── sonic-identity-dsp/           # Skill y referencias para replicar este sistema en nuevos proyectos
