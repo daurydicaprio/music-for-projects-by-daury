@@ -1,4 +1,4 @@
-# 08 — Daury DiCaprio (El Taller & Marca Personal)
+# 01 — Daury DiCaprio (El Taller & Marca Personal)
 
 Identidad sonora principal de **Daury DiCaprio**: marca personal que integra finanzas personales, IA, diseño, tecnología, **Academia**, **Recursos**, **Productos Recomendados** y el programa en vivo **El Taller** (donde muestra cómo usa la tecnología para producir contenido). Inspirada en el groove original de referencia (`107 BPM` chill-funk / Rhodes).
 

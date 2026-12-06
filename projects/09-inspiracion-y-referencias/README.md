@@ -1,4 +1,4 @@
-# 06 — Referencias Groove (107 BPM)
+# 09 — Inspiración y Referencias (107 BPM)
 
 Carpeta de **referencias musicales y pruebas de estilo** a 107 BPM usadas como base rítmica y armónica para inspirar nuevas pistas (por ejemplo, el groove chill-funk de *Finanzas Con Libertad*).
 

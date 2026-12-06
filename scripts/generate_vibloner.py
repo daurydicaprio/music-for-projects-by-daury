@@ -17,7 +17,7 @@ import scipy.io.wavfile as wavfile
 SR = 48000
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW_DIR = os.path.join(ROOT, "scripts", "raw_vibloner")
-OUT_DIR = os.path.join(ROOT, "projects", "07-vibloner")
+OUT_DIR = os.path.join(ROOT, "projects", "04-vibloner")
 
 NOTE_OFFSETS = {
     "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5,

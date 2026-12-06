@@ -9,14 +9,15 @@ Todas las piezas finales están renderizadas en **WAV estéreo de 48 kHz / 24 bi
 ```text
 music-for-projects-by-daury/
 ├── projects/
-│   ├── 01-finanzas-con-libertad/     # Educación financiera y bienestar mental (72–107 BPM)
-│   ├── 02-techdicto/                 # Tecnología, gadgets e IA (synthwave/cyber, 96–120 BPM)
-│   ├── 03-racionalitico/             # Política y análisis (broadcast/documental, 92–108 BPM)
-│   ├── 04-racionadicto/              # Sabiduría, filosofía y reflexión (zen/cuencos/arpa, 60–80 BPM)
-│   ├── 05-edicion-y-lives/           # SFX universales para edición de video y streaming
-│   ├── 06-referencias-groove-107bpm/ # Pruebas de estilo groove funk/pop a 107 BPM
-│   ├── 07-vibloner/                  # Tutoriales, cursos, VPS, UX/UI, IA y lives (80–108 BPM)
-│   └── 08-daury-dicaprio/            # Marca personal, El Taller, Academia y Recursos (107 BPM)
+│   ├── 01-daury-dicaprio/            # Marca personal, El Taller, Academia y Recursos (107 BPM)
+│   ├── 02-finanzas-con-libertad/     # Educación financiera y bienestar mental (72–107 BPM)
+│   ├── 03-un-inversionista/          # Inversión, mercados y patrimonio (pendiente de pistas)
+│   ├── 04-vibloner/                  # Tutoriales, cursos, VPS, UX/UI, IA y lives (80–108 BPM)
+│   ├── 05-racionalitico/             # Política y análisis (broadcast/documental, 92–108 BPM)
+│   ├── 06-racionadicto/              # Sabiduría, filosofía y reflexión (zen/cuencos/arpa, 60–80 BPM)
+│   ├── 07-techdicto/                 # Tecnología, gadgets e IA (synthwave/cyber, 96–120 BPM)
+│   ├── 08-sfx-edicion-y-lives/       # SFX universales para edición de video y streaming
+│   └── 09-inspiracion-y-referencias/ # Pruebas de estilo y referencias musicales (107 BPM)
 ├── scripts/                          # Generadores DSP en Python + masterización con ffmpeg
 ├── skills/
 │   └── sonic-identity-dsp/           # Skill y referencias para replicar este sistema en nuevos proyectos

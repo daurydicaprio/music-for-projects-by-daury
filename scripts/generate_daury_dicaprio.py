@@ -17,7 +17,7 @@ import scipy.io.wavfile as wavfile
 SR = 48000
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW_DIR = os.path.join(ROOT, "scripts", "raw_dd")
-OUT_DIR = os.path.join(ROOT, "projects", "08-daury-dicaprio")
+OUT_DIR = os.path.join(ROOT, "projects", "01-daury-dicaprio")
 
 NOTE_OFFSETS = {
     "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5,

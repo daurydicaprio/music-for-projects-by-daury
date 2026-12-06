@@ -1,4 +1,4 @@
-# 01 — Finanzas Con Libertad
+# 02 — Finanzas Con Libertad
 
 Identidad sonora enfocada en **educación financiera, claridad mental y bienestar**. Transmite calidez, cercanía y confianza sin estridencias ni tensión.
 

@@ -11,14 +11,15 @@ ROOT = Path(__file__).resolve().parent
 PROJECTS_DIR = ROOT / "projects"
 
 PROJECT_COLORS = {
-    "01-finanzas-con-libertad": "#10b981",
-    "02-techdicto": "#06b6d4",
-    "03-racionalitico": "#f59e0b",
-    "04-racionadicto": "#8b5cf6",
-    "05-edicion-y-lives": "#ef4444",
-    "06-referencias-groove-107bpm": "#64748b",
-    "07-vibloner": "#ec4899",
-    "08-daury-dicaprio": "#eab308",
+    "01-daury-dicaprio": "#eab308",
+    "02-finanzas-con-libertad": "#10b981",
+    "03-un-inversionista": "#14b8a6",
+    "04-vibloner": "#ec4899",
+    "05-racionalitico": "#f59e0b",
+    "06-racionadicto": "#8b5cf6",
+    "07-techdicto": "#06b6d4",
+    "08-sfx-edicion-y-lives": "#ef4444",
+    "09-inspiracion-y-referencias": "#64748b",
 }
 
 

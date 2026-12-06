@@ -1,4 +1,4 @@
-# 02 — Techdicto
+# 07 — Techdicto
 
 Identidad sonora para contenido de **tecnología, inteligencia artificial, software y gadgets**. Pulso moderno, limpio, digital y energético sin perder elegancia.
 

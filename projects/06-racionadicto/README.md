@@ -1,4 +1,4 @@
-# 04 — Racionadicto
+# 06 — Racionadicto
 
 Identidad sonora para **filosofía, estoicismo, sabiduría práctica y reflexión profunda**. Espaciosa, serena, introspectiva y orgánica.
 

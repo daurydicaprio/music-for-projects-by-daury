@@ -1,4 +1,4 @@
-# 03 — Racionalitico
+# 05 — Racionalitico
 
 Identidad sonora para **análisis político, periodismo de datos, investigación y actualidad**. Tono serio, editorial, de sala de redacción (*newsroom*) y documental.
 

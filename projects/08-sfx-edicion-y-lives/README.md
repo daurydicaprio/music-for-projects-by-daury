@@ -1,4 +1,4 @@
-# 05 — Edición y Lives (SFX)
+# 08 — SFX Edición y Lives
 
 Biblioteca transversal de **efectos de sonido (SFX)** reutilizables en cualquier proyecto durante la edición de video o transmisiones en vivo.
 

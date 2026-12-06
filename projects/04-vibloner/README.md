@@ -1,4 +1,4 @@
-# 07 — VIBLONER
+# 04 — VIBLONER
 
 Identidad sonora para **VIBLONER**: tutoriales, cursos, lives y futuros podcasts sobre **creación de contenido, marketing, Figma, diseño UX/UI, programación básica, Linux, servidores VPS/hosting (CloudPanel, EasyPanel, Dokploy), edición de video, artículos y uso práctico de IA** (agentes CLI, Claude Code, Codex, etc.).
 
