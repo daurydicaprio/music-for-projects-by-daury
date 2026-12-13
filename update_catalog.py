@@ -3,6 +3,7 @@
 
 import json
 import re
+import wave
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -31,6 +32,41 @@ def format_size(num_bytes: int) -> str:
     return f"{num_bytes:.1f} TB"
 
 
+def read_wav_duration(file_path: Path) -> float:
+    if file_path.suffix.lower() != ".wav":
+        return 0.0
+    try:
+        with wave.open(str(file_path), "rb") as w:
+            frames = w.getnframes()
+            rate = w.getframerate()
+            return frames / float(rate) if rate > 0 else 0.0
+    except Exception:
+        return 0.0
+
+
+def format_duration(seconds: float) -> str:
+    if seconds <= 0:
+        return "0:00"
+    total = int(round(seconds))
+    m, s = divmod(total, 60)
+    return f"{m}:{s:02d}"
+
+
+def infer_category(project_id: str, stem: str) -> str:
+    s = stem.lower()
+    if "referencia" in project_id:
+        return "referencia"
+    if "sfx" in project_id:
+        return "sfx"
+    if "espera" in s:
+        return "espera"
+    if "fondo" in s or "groove" in s or "reto" in s or "loop" in s:
+        return "fondo"
+    if "logo" in s or "intro" in s or "outro" in s:
+        return "logo"
+    return "sfx"
+
+
 def parse_project_readme(readme_path: Path) -> dict:
     """Extracts title, summary, palette bullets, and track notes from a project's README.md."""
     info = {"title": "", "description": "", "palette": [], "trackNotes": {}}
@@ -52,7 +88,8 @@ def parse_project_readme(readme_path: Path) -> dict:
             continue
 
         if section == "intro" and line and not line.startswith("*("):
-            desc_lines.append(re.sub(r"\*\*(.*?)\*\*", r"\1", line))
+            cleaned = re.sub(r"\*\*(.*?)\*\*", r"\1", line).replace("`", "")
+            desc_lines.append(cleaned)
         elif "paleta" in section and line.startswith("- "):
             clean = re.sub(r"\*\*(.*?)\*\*", r"\1", line[2:].strip())
             clean = clean.replace("`", "")
@@ -86,6 +123,7 @@ def build_catalog() -> dict:
         for file_path in sorted(entry.iterdir(), key=lambda p: p.name.lower()):
             if file_path.is_file() and file_path.suffix.lower() in AUDIO_EXTENSIONS:
                 stat = file_path.stat()
+                dur_s = read_wav_duration(file_path)
                 total_files += 1
                 total_bytes += stat.st_size
                 tracks.append(
@@ -95,6 +133,10 @@ def build_catalog() -> dict:
                         "ext": file_path.suffix.lower().lstrip("."),
                         "path": f"projects/{entry.name}/{file_path.name}",
                         "note": meta["trackNotes"].get(file_path.name, ""),
+                        "category": infer_category(entry.name, file_path.stem),
+                        "isLoop": "loop" in file_path.stem.lower(),
+                        "durationSec": round(dur_s, 2),
+                        "durationFormatted": format_duration(dur_s),
                         "sizeBytes": stat.st_size,
                         "sizeFormatted": format_size(stat.st_size),
                     }
