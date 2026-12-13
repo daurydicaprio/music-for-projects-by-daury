@@ -63,11 +63,16 @@ def apply_reverb(stereo: np.ndarray, wet: float = 0.19, ir_dur: float = 1.15, lp
     ir_len = int(SR * ir_dur)
     t = np.linspace(0, ir_dur, ir_len, endpoint=False)
     decay = np.exp(-5.4 * t / ir_dur)
-    ir = np.column_stack((rng.standard_normal(ir_len), rng.standard_normal(ir_len))) * decay[:, None]
+    mid_n = rng.standard_normal(ir_len) * decay
+    side_n = rng.standard_normal(ir_len) * decay * 0.45
+    ir = np.column_stack((mid_n + side_n, mid_n - side_n))
     sos = signal.butter(2, lpf_hz, btype="low", fs=SR, output="sos")
     ir[:, 0] = signal.sosfilt(sos, ir[:, 0])
     ir[:, 1] = signal.sosfilt(sos, ir[:, 1])
-    ir /= np.max(np.abs(ir)) * 6.0 + 1e-9
+    pre = int(0.012 * SR)
+    ir = np.vstack((np.zeros((pre, 2)), ir[:-pre]))
+    ir[:, 0] /= np.sqrt(np.sum(ir[:, 0] ** 2)) + 1e-9
+    ir[:, 1] /= np.sqrt(np.sum(ir[:, 1] ** 2)) + 1e-9
 
     src = np.vstack((stereo, stereo)) if loop else stereo
     wet_l = signal.oaconvolve(src[:, 0], ir[:, 0], mode="full")[: len(src)]
@@ -77,7 +82,7 @@ def apply_reverb(stereo: np.ndarray, wet: float = 0.19, ir_dur: float = 1.15, lp
     if loop:
         n = len(stereo)
         wet_sig = wet_sig[n : 2 * n]
-    return stereo * (1.0 - wet) + wet_sig * wet
+    return stereo * (1.0 - wet * 0.4) + wet_sig * wet
 
 
 # ==============================================================================
