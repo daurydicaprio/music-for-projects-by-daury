@@ -21,5 +21,8 @@ Identidad sonora para **filosofía, estoicismo, sabiduría práctica y reflexió
 | `05-espera-nocturno-estoico-loop.wav` | Sala de espera (*Starting Soon*) nocturno estoico (bucle) |
 | `06-campana-reflexion.wav` | Pausa breve para resaltar una cita o idea filosófica |
 | `07-respiro-transicion.wav` | Transición suave entre bloques reflexivos |
+| `08-campana-templo-zen.wav` | Campana de templo zen resonante para inicio o cierre de idea |
+| `09-fondo-koto-japon-loop.wav` | Cama contemplativa con koto japonés (bucle) |
+| `10-fondo-shakuhachi-bambu-loop.wav` | Cama atmosférica con flauta shakuhachi de bambú (bucle) |
 
 *(La subcarpeta `v1-prototipos/` conserva las primeras pruebas del pack).*

@@ -1,8 +1,8 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-13T22:38:53.496052+00:00",
-  "totalTracks": 76,
-  "totalSizeBytes": 516785022,
-  "totalSizeFormatted": "492.8 MB",
+  "generatedAt": "2026-12-13T22:42:17.962782+00:00",
+  "totalTracks": 87,
+  "totalSizeBytes": 555421344,
+  "totalSizeFormatted": "529.7 MB",
   "projects": [
     {
       "id": "01-daury-dicaprio",
@@ -714,7 +714,7 @@ window.SOUND_CATALOG = {
         "Instrumentos prohibidos: Bombo electrónico, arpegios synth rápidos, percusión agresiva o timbales de tensión."
       ],
       "color": "#8b5cf6",
-      "count": 8,
+      "count": 11,
       "tracks": [
         {
           "name": "00-logo-zen",
@@ -819,6 +819,45 @@ window.SOUND_CATALOG = {
           "durationFormatted": "0:03",
           "sizeBytes": 806502,
           "sizeFormatted": "787.6 KB"
+        },
+        {
+          "name": "08-campana-templo-zen",
+          "filename": "08-campana-templo-zen.wav",
+          "ext": "wav",
+          "path": "projects/06-racionadicto/08-campana-templo-zen.wav",
+          "note": "Campana de templo zen resonante para inicio o cierre de idea",
+          "category": "sfx",
+          "isLoop": false,
+          "durationSec": 3.5,
+          "durationFormatted": "0:04",
+          "sizeBytes": 1008102,
+          "sizeFormatted": "984.5 KB"
+        },
+        {
+          "name": "09-fondo-koto-japon-loop",
+          "filename": "09-fondo-koto-japon-loop.wav",
+          "ext": "wav",
+          "path": "projects/06-racionadicto/09-fondo-koto-japon-loop.wav",
+          "note": "Cama contemplativa con koto japonés (bucle)",
+          "category": "fondo",
+          "isLoop": true,
+          "durationSec": 60.0,
+          "durationFormatted": "1:00",
+          "sizeBytes": 17280102,
+          "sizeFormatted": "16.5 MB"
+        },
+        {
+          "name": "10-fondo-shakuhachi-bambu-loop",
+          "filename": "10-fondo-shakuhachi-bambu-loop.wav",
+          "ext": "wav",
+          "path": "projects/06-racionadicto/10-fondo-shakuhachi-bambu-loop.wav",
+          "note": "Cama atmosférica con flauta shakuhachi de bambú (bucle)",
+          "category": "fondo",
+          "isLoop": true,
+          "durationSec": 60.0,
+          "durationFormatted": "1:00",
+          "sizeBytes": 17280102,
+          "sizeFormatted": "16.5 MB"
         }
       ]
     },
@@ -964,7 +1003,7 @@ window.SOUND_CATALOG = {
         "Enfoque: Cortos, limpios y con cola controlada para encajar sobre voz o música sin ensuciar la mezcla."
       ],
       "color": "#ef4444",
-      "count": 6,
+      "count": 14,
       "tracks": [
         {
           "name": "01-whoosh-rapido",
@@ -1043,6 +1082,110 @@ window.SOUND_CATALOG = {
           "durationFormatted": "0:03",
           "sizeBytes": 921702,
           "sizeFormatted": "900.1 KB"
+        },
+        {
+          "name": "07-camera-shutter-foto",
+          "filename": "07-camera-shutter-foto.wav",
+          "ext": "wav",
+          "path": "projects/08-sfx-edicion-y-lives/07-camera-shutter-foto.wav",
+          "note": "Disparador de cámara para capturas o ejemplos en pantalla",
+          "category": "sfx",
+          "isLoop": false,
+          "durationSec": 0.4,
+          "durationFormatted": "0:00",
+          "sizeBytes": 115302,
+          "sizeFormatted": "112.6 KB"
+        },
+        {
+          "name": "08-error-mito-desmentido",
+          "filename": "08-error-mito-desmentido.wav",
+          "ext": "wav",
+          "path": "projects/08-sfx-edicion-y-lives/08-error-mito-desmentido.wav",
+          "note": "Aviso breve de error, mito desmentido o alerta negativa",
+          "category": "sfx",
+          "isLoop": false,
+          "durationSec": 0.9,
+          "durationFormatted": "0:01",
+          "sizeBytes": 259302,
+          "sizeFormatted": "253.2 KB"
+        },
+        {
+          "name": "09-glitch-digital-corte",
+          "filename": "09-glitch-digital-corte.wav",
+          "ext": "wav",
+          "path": "projects/08-sfx-edicion-y-lives/09-glitch-digital-corte.wav",
+          "note": "Corte digital tipo glitch para edición rápida",
+          "category": "sfx",
+          "isLoop": false,
+          "durationSec": 0.75,
+          "durationFormatted": "0:01",
+          "sizeBytes": 216102,
+          "sizeFormatted": "211.0 KB"
+        },
+        {
+          "name": "10-logro-desbloqueado-brillo",
+          "filename": "10-logro-desbloqueado-brillo.wav",
+          "ext": "wav",
+          "path": "projects/08-sfx-edicion-y-lives/10-logro-desbloqueado-brillo.wav",
+          "note": "Brillo positivo de logro desbloqueado o paso completado",
+          "category": "sfx",
+          "isLoop": false,
+          "durationSec": 2.2,
+          "durationFormatted": "0:02",
+          "sizeBytes": 633702,
+          "sizeFormatted": "618.8 KB"
+        },
+        {
+          "name": "11-moneda-dinero-acierto",
+          "filename": "11-moneda-dinero-acierto.wav",
+          "ext": "wav",
+          "path": "projects/08-sfx-edicion-y-lives/11-moneda-dinero-acierto.wav",
+          "note": "Sonido breve de moneda, ingreso o acierto",
+          "category": "sfx",
+          "isLoop": false,
+          "durationSec": 1.1,
+          "durationFormatted": "0:01",
+          "sizeBytes": 316902,
+          "sizeFormatted": "309.5 KB"
+        },
+        {
+          "name": "12-riser-tension-crescendo",
+          "filename": "12-riser-tension-crescendo.wav",
+          "ext": "wav",
+          "path": "projects/08-sfx-edicion-y-lives/12-riser-tension-crescendo.wav",
+          "note": "Subida de tensión (riser) antes de una revelación",
+          "category": "sfx",
+          "isLoop": false,
+          "durationSec": 2.5,
+          "durationFormatted": "0:02",
+          "sizeBytes": 720102,
+          "sizeFormatted": "703.2 KB"
+        },
+        {
+          "name": "13-sub-drop-transicion",
+          "filename": "13-sub-drop-transicion.wav",
+          "ext": "wav",
+          "path": "projects/08-sfx-edicion-y-lives/13-sub-drop-transicion.wav",
+          "note": "Caída grave (sub drop) para cambio dramático de escena",
+          "category": "sfx",
+          "isLoop": false,
+          "durationSec": 1.6,
+          "durationFormatted": "0:02",
+          "sizeBytes": 460902,
+          "sizeFormatted": "450.1 KB"
+        },
+        {
+          "name": "14-teclado-rafaga-texto",
+          "filename": "14-teclado-rafaga-texto.wav",
+          "ext": "wav",
+          "path": "projects/08-sfx-edicion-y-lives/14-teclado-rafaga-texto.wav",
+          "note": "Ráfaga de teclado al mostrar texto o código en pantalla",
+          "category": "sfx",
+          "isLoop": false,
+          "durationSec": 1.2,
+          "durationFormatted": "0:01",
+          "sizeBytes": 345702,
+          "sizeFormatted": "337.6 KB"
         }
       ]
     },

@@ -18,3 +18,11 @@ Biblioteca transversal de **efectos de sonido (SFX)** reutilizables en cualquier
 | `04-sub-impacto.wav` | Impacto grave para enfatizar un título o momento clave |
 | `05-alerta-superchat.wav` | Notificación de superchat, donación o mensaje destacado en vivo |
 | `06-inicio-live-cuenta.wav` | Cuenta regresiva / arranque de transmisión en vivo |
+| `07-camera-shutter-foto.wav` | Disparador de cámara para capturas o ejemplos en pantalla |
+| `08-error-mito-desmentido.wav` | Aviso breve de error, mito desmentido o alerta negativa |
+| `09-glitch-digital-corte.wav` | Corte digital tipo glitch para edición rápida |
+| `10-logro-desbloqueado-brillo.wav` | Brillo positivo de logro desbloqueado o paso completado |
+| `11-moneda-dinero-acierto.wav` | Sonido breve de moneda, ingreso o acierto |
+| `12-riser-tension-crescendo.wav` | Subida de tensión (*riser*) antes de una revelación |
+| `13-sub-drop-transicion.wav` | Caída grave (*sub drop*) para cambio dramático de escena |
+| `14-teclado-rafaga-texto.wav` | Ráfaga de teclado al mostrar texto o código en pantalla |
