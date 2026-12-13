@@ -42,10 +42,9 @@ python3 update_catalog.py
 ## Requisitos y uso rápido
 
 1. Instalar `uv` y `ffmpeg` (con soporte `libebur128` / `loudnorm`).
-2. Crear entorno y dependencias:
+2. Configurar el entorno automáticamente con `./setup.sh` (o manualmente):
    ```bash
-   uv venv .venv
-   uv pip install --python .venv/bin/python numpy scipy
+   ./setup.sh
    ```
 3. Generar y masterizar:
    ```bash

@@ -26,4 +26,4 @@
 ## Notas de rendimiento en Python (`scipy`)
 
 - **Karplus-Strong en C:** Nunca iteres muestra por muestra en Python. Usa `scipy.signal.lfilter([1.0], a, x)` con los coeficientes de retardo fraccionario en `a[N]`, `a[N+1]`, `a[N+2]`.
-- **Reverberación rápida:** Usa `scipy.signal.oaconvolve` con una respuesta al impulso estéreo de ruido filtrado exponencial en lugar de bancos IIR de retardos largos.
+- **Reverberación rápida sin pérdida de fase:** Usa `scipy.signal.oaconvolve` con una respuesta al impulso Mid/Side (`mid ± 0.45 * side`), `~12 ms` de pre-delay y **normaliza cada canal del IR por su energía L2 (`np.sqrt(np.sum(ir[:, ch]**2))`)**, nunca por `max(abs(ir))`, para que la cola no opaque la señal seca ni genere correlación estéreo negativa.

@@ -26,3 +26,4 @@ Ejemplos probados en este repositorio:
 
 - `ffprobe`: `codec_name=pcm_s24le`, `sample_rate=48000`, `channels=2`, `bits_per_raw_sample=24`.
 - `ebur128` + `astats`: `Number of clipped samples: 0`, `Peak <= -1.0 dBFS`, `I` cercano a `-16.0 LUFS`.
+- **Fase y bucles:** Correlación estéreo L/R positiva (`corr >= 0.5` en pistas musicales, nunca negativa) y salto en borde de bucle `|x[-1] - x[0]| < 0.03`.
