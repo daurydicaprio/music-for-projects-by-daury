@@ -11,7 +11,7 @@ music-for-projects-by-daury/
 ├── projects/
 │   ├── 01-daury-dicaprio/            # Marca personal, El Taller, Academia y Recursos (107 BPM)
 │   ├── 02-finanzas-con-libertad/     # Educación financiera y bienestar mental (72–107 BPM)
-│   ├── 03-un-inversionista/          # Inversión, mercados y patrimonio (pendiente de pistas)
+│   ├── 03-un-inversionista/          # Inversión, mercados y estrategia (saxo/nylon, 88–96 BPM)
 │   ├── 04-vibloner/                  # Tutoriales, cursos, VPS, UX/UI, IA y lives (80–108 BPM)
 │   ├── 05-racionalitico/             # Política y análisis (broadcast/documental, 92–108 BPM)
 │   ├── 06-racionadicto/              # Sabiduría, filosofía y reflexión (zen/cuencos/arpa, 60–80 BPM)
@@ -60,7 +60,7 @@ Consulta la skill en [skills/sonic-identity-dsp/SKILL.md](skills/sonic-identity-
 <!-- REPO_STATS_START -->
 ## Tamaño del repositorio
 
-- **Proyectos activos:** 8 (67 pistas finales en la web)
-- **Tamaño de pistas finales:** 428.2 MB
-- **Tamaño total del repositorio (sin `.git`/`.venv`):** 535.1 MB (52.3% del límite recomendado de 1.0 GB en GitHub / GitHub Pages)
+- **Proyectos activos:** 9 (75 pistas finales en la web)
+- **Tamaño de pistas finales:** 483.0 MB
+- **Tamaño total del repositorio (sin `.git`/`.venv`):** 589.9 MB (57.6% del límite recomendado de 1.0 GB en GitHub / GitHub Pages)
 <!-- REPO_STATS_END -->

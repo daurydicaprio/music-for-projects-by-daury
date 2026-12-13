@@ -8,6 +8,7 @@
 | **Filosofía / Sabiduría / Reflexión** (`Racionadicto`) | 60–80 BPM | Dórico / Lidio (`D Dorian`, `G`) | `synth_singing_bowl`, `synth_harp`, dron de cuerdas, `synth_whoosh` suave | Bombo electrónico, arpegios synth rápidos |
 | **Tutoriales / Cursos / Maker** (`VIBLONER`) | 80–108 BPM | Mayor (`Abmaj9` / `Fm9`) | `synth_crystal_keys`, `synth_wood_pluck`, `synth_air_pad`, `synth_round_sub` | Supersaws agresivos, timbales de tensión |
 | **Marca Personal / El Taller** (`Daury DiCaprio`) | 84–107 BPM | Mayor (`Emaj9` / `C#m9`) | `rhodes_chord` (trémolo), `fingered_bass`, `guitar_stab`, `warm_bell` | Supersaws cyber, cuencos zen |
+| **Inversión / Mercados** (`Un Inversionista`) | 88–96 BPM | Menor (`Dm9` / `Bbmaj7`) | `synth_tenor_sax`, `synth_nylon_guitar`, `synth_upright_bass`, `synth_brass_swell` | Piano, Rhodes, supersaws cyber |
 
 ## Motores DSP alternativos (para NO caer siempre en piano/teclas)
 

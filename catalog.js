@@ -1,8 +1,8 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-06T12:58:21.015394+00:00",
-  "totalTracks": 67,
-  "totalSizeBytes": 449024520,
-  "totalSizeFormatted": "428.2 MB",
+  "generatedAt": "2026-12-13T18:27:34.501008+00:00",
+  "totalTracks": 75,
+  "totalSizeBytes": 506463000,
+  "totalSizeFormatted": "483.0 MB",
   "projects": [
     {
       "id": "01-daury-dicaprio",
@@ -220,6 +220,93 @@ window.SOUND_CATALOG = {
           "note": "Sala de espera (Starting Soon) estilo neo-soul café (bucle)",
           "sizeBytes": 11284998,
           "sizeFormatted": "10.8 MB"
+        }
+      ]
+    },
+    {
+      "id": "03-un-inversionista",
+      "label": "03 — Un Inversionista",
+      "description": "Identidad sonora para Un Inversionista: contenido de inversión, mercados financieros, patrimonio, análisis y estrategia. Tono elegante, estratégico y maduro — cero piano o teclados como protagonistas.",
+      "palette": [
+        "Tempo: 88–96 BPM",
+        "Tonalidad / Modo: Re menor / Fa Mayor (Dm9 – Gm9 – Bbmaj7 – A7sus4)",
+        "Instrumentos permitidos: synth_tenor_sax (saxofón tenor expresivo con vibrato y aire), synth_nylon_guitar / synth_nylon_chord (guitarra de nylon Karplus-Strong), synth_upright_bass (contrabajo acústico), synth_brass_swell (metales cálidos), synth_brush_swish y synth_ride_tick (percusión con escobillas).",
+        "Instrumentos prohibidos: Piano de fieltro, Rhodes, teclas eléctricas (ya usados en marca personal y Finanzas Con Libertad), supersaws cyber (Techdicto) y cuencos zen (Racionadicto)."
+      ],
+      "color": "#14b8a6",
+      "count": 8,
+      "tracks": [
+        {
+          "name": "00-logo-un-inversionista",
+          "filename": "00-logo-un-inversionista.wav",
+          "ext": "wav",
+          "path": "projects/03-un-inversionista/00-logo-un-inversionista.wav",
+          "note": "Cortinilla de marca con motivo de saxofón y guitarra (5 s)",
+          "sizeBytes": 1440102,
+          "sizeFormatted": "1.4 MB"
+        },
+        {
+          "name": "01-intro-mercado",
+          "filename": "01-intro-mercado.wav",
+          "ext": "wav",
+          "path": "projects/03-un-inversionista/01-intro-mercado.wav",
+          "note": "Apertura elegante para análisis de mercados y episodios (96 BPM)",
+          "sizeBytes": 4320102,
+          "sizeFormatted": "4.1 MB"
+        },
+        {
+          "name": "02-fondo-analisis-saxo-loop",
+          "filename": "02-fondo-analisis-saxo-loop.wav",
+          "ext": "wav",
+          "path": "projects/03-un-inversionista/02-fondo-analisis-saxo-loop.wav",
+          "note": "Cama sobria de guitarra nylon, contrabajo y frases suaves de saxo (bucle, 60 s)",
+          "sizeBytes": 17280102,
+          "sizeFormatted": "16.5 MB"
+        },
+        {
+          "name": "03-fondo-estrategia-lounge-loop",
+          "filename": "03-fondo-estrategia-lounge-loop.wav",
+          "ext": "wav",
+          "path": "projects/03-un-inversionista/03-fondo-estrategia-lounge-loop.wav",
+          "note": "Cama lounge con metales suaves, arpegios de guitarra y contrabajo (bucle, 60 s)",
+          "sizeBytes": 17280096,
+          "sizeFormatted": "16.5 MB"
+        },
+        {
+          "name": "04-espera-wall-street-chill-loop",
+          "filename": "04-espera-wall-street-chill-loop.wav",
+          "ext": "wav",
+          "path": "projects/03-un-inversionista/04-espera-wall-street-chill-loop.wav",
+          "note": "Sala de espera (Starting Soon) con saxofón tenor y escobillas a 88 BPM (bucle)",
+          "sizeBytes": 12567372,
+          "sizeFormatted": "12.0 MB"
+        },
+        {
+          "name": "05-transicion-portafolio",
+          "filename": "05-transicion-portafolio.wav",
+          "ext": "wav",
+          "path": "projects/03-un-inversionista/05-transicion-portafolio.wav",
+          "note": "Transición entre activos, gráficas o secciones del análisis",
+          "sizeBytes": 576102,
+          "sizeFormatted": "562.6 KB"
+        },
+        {
+          "name": "06-alerta-oportunidad",
+          "filename": "06-alerta-oportunidad.wav",
+          "ext": "wav",
+          "path": "projects/03-un-inversionista/06-alerta-oportunidad.wav",
+          "note": "Destello breve para señalar una oportunidad, cifra o tesis clave",
+          "sizeBytes": 374502,
+          "sizeFormatted": "365.7 KB"
+        },
+        {
+          "name": "07-outro-un-inversionista",
+          "filename": "07-outro-un-inversionista.wav",
+          "ext": "wav",
+          "path": "projects/03-un-inversionista/07-outro-un-inversionista.wav",
+          "note": "Cierre del episodio con resolución de saxofón",
+          "sizeBytes": 3600102,
+          "sizeFormatted": "3.4 MB"
         }
       ]
     },
