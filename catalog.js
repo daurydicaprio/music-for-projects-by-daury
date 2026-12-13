@@ -1,8 +1,8 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-13T22:21:34.818297+00:00",
+  "generatedAt": "2026-12-13T22:38:53.496052+00:00",
   "totalTracks": 76,
-  "totalSizeBytes": 516798804,
-  "totalSizeFormatted": "492.9 MB",
+  "totalSizeBytes": 516785022,
+  "totalSizeFormatted": "492.8 MB",
   "projects": [
     {
       "id": "01-daury-dicaprio",
@@ -1118,10 +1118,10 @@ window.SOUND_CATALOG = {
           "note": "Recreación de estudio 100% desde cero de la pista original (`107 BPM`, `E -> F#m7 -> A6 -> C#7 -> E -> D -> A/F#m7 -> E`, bucle 16 compases)",
           "category": "referencia",
           "isLoop": true,
-          "durationSec": 35.89,
+          "durationSec": 35.84,
           "durationFormatted": "0:36",
-          "sizeBytes": 10335804,
-          "sizeFormatted": "9.9 MB"
+          "sizeBytes": 10322022,
+          "sizeFormatted": "9.8 MB"
         }
       ]
     }
