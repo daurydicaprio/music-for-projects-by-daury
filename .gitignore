@@ -4,5 +4,4 @@ __pycache__/
 raw*/
 out*/
 musica_ref.wav
-*.m4a
 .DS_Store

@@ -1,8 +1,8 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-13T23:06:13.370740+00:00",
-  "totalTracks": 87,
-  "totalSizeBytes": 550260384,
-  "totalSizeFormatted": "524.8 MB",
+  "generatedAt": "2026-12-13T23:44:30.760815+00:00",
+  "totalTracks": 92,
+  "totalSizeBytes": 598106445,
+  "totalSizeFormatted": "570.4 MB",
   "projects": [
     {
       "id": "01-daury-dicaprio",
@@ -1192,21 +1192,21 @@ window.SOUND_CATALOG = {
     {
       "id": "09-inspiracion-y-referencias",
       "label": "09 — Inspiración y Referencias (107 BPM)",
-      "description": "Carpeta de referencias musicales y pruebas de estilo a 107 BPM usadas como base rítmica y armónica para inspirar nuevas pistas (por ejemplo, el groove chill-funk de *Finanzas Con Libertad*).",
+      "description": "Carpeta de referencias musicales, grabaciones originales y variantes de estudio a ~107 BPM (107.14 BPM) usadas como base rítmica, tímbrica y armónica para inspirar pistas de proyectos (como *El Taller* de Daury DiCaprio y *Finanzas Con Libertad*).",
       "palette": [
-        "Tempo: 107 BPM",
-        "Tonalidad: Mi mayor (E Major)",
-        "Uso: Referencia de mezcla, groove y tímbrica (órgano funk, guitarra/Rhodes, marimba pop-chill) antes de producir versiones finales para un proyecto específico."
+        "Tempo exacto del original: 107.143 BPM (bucle de 4 compases = 8.9600 s)",
+        "Progresión armónica real (1 acorde por compás): Dmaj9 -> E6/9 -> F#m9 -> C#7",
+        "Bolsillo rítmico original: *French-Touch / Nu-Disco Offbeat* — bombo *four-on-the-floor* (1, 2, 3, 4) + caja/clap seca en 2 y 4 con bombeo *sidechain*, y golpes principales de piano eléctrico, piano de estudio, guitarra funk Stratocaster y *open disco hi-hat* (psshh!) en los contratiempos 1&, 2&, 3&, 4&."
       ],
       "color": "#64748b",
-      "count": 5,
+      "count": 10,
       "tracks": [
         {
           "name": "01_funk_organo_107bpm",
           "filename": "01_funk_organo_107bpm.wav",
           "ext": "wav",
           "path": "projects/09-inspiracion-y-referencias/01_funk_organo_107bpm.wav",
-          "note": "Variación funk con órgano a 107 BPM",
+          "note": "Boceto inicial funk con órgano a 107 BPM",
           "category": "referencia",
           "isLoop": false,
           "durationSec": 17.94,
@@ -1219,7 +1219,7 @@ window.SOUND_CATALOG = {
           "filename": "02_funk_guitarra_rhodes_107bpm.wav",
           "ext": "wav",
           "path": "projects/09-inspiracion-y-referencias/02_funk_guitarra_rhodes_107bpm.wav",
-          "note": "Variación funk con guitarra y Rhodes a 107 BPM",
+          "note": "Boceto inicial funk con guitarra y Rhodes a 107 BPM",
           "category": "referencia",
           "isLoop": false,
           "durationSec": 17.94,
@@ -1232,7 +1232,7 @@ window.SOUND_CATALOG = {
           "filename": "03_pop_chill_marimba_107bpm.wav",
           "ext": "wav",
           "path": "projects/09-inspiracion-y-referencias/03_pop_chill_marimba_107bpm.wav",
-          "note": "Variación pop chill con marimba a 107 BPM",
+          "note": "Boceto inicial pop chill con marimba a 107 BPM",
           "category": "referencia",
           "isLoop": false,
           "durationSec": 17.94,
@@ -1245,7 +1245,7 @@ window.SOUND_CATALOG = {
           "filename": "04_musica_original_limpia.wav",
           "ext": "wav",
           "path": "projects/09-inspiracion-y-referencias/04_musica_original_limpia.wav",
-          "note": "Pista de referencia limpia (grabación original)",
+          "note": "Extracto corto de 18 s de la grabación original con teléfono",
           "category": "referencia",
           "isLoop": false,
           "durationSec": 18.02,
@@ -1254,17 +1254,82 @@ window.SOUND_CATALOG = {
           "sizeFormatted": "4.9 MB"
         },
         {
-          "name": "05-recreacion-studio-desde-cero-loop",
-          "filename": "05-recreacion-studio-desde-cero-loop.wav",
+          "name": "05-variante-funk-piano-strat-107bpm-loop",
+          "filename": "05-variante-funk-piano-strat-107bpm-loop.wav",
           "ext": "wav",
-          "path": "projects/09-inspiracion-y-referencias/05-recreacion-studio-desde-cero-loop.wav",
-          "note": "Recreación de estudio 100% desde cero de la pista original (`107.14 BPM`, `Amaj7 -> F#m7, Amaj7 -> C#7, Esus4 -> Dadd9, Amaj7 -> E`, bucle 8 compases)",
+          "path": "projects/09-inspiracion-y-referencias/05-variante-funk-piano-strat-107bpm-loop.wav",
+          "note": "Variante rescatada de estudio: Funk Piano + Guitarra Stratocaster + Clavinet (`107 BPM`, `E -> F#m7 -> A6 -> C#7 -> D -> E`, bucle 16 compases)",
           "category": "referencia",
           "isLoop": true,
-          "durationSec": 17.92,
-          "durationFormatted": "0:18",
-          "sizeBytes": 5161062,
-          "sizeFormatted": "4.9 MB"
+          "durationSec": 35.89,
+          "durationFormatted": "0:36",
+          "sizeBytes": 10335804,
+          "sizeFormatted": "9.9 MB"
+        },
+        {
+          "name": "06-recreacion-exacta-original-offbeat-disco-loop",
+          "filename": "06-recreacion-exacta-original-offbeat-disco-loop.wav",
+          "ext": "wav",
+          "path": "projects/09-inspiracion-y-referencias/06-recreacion-exacta-original-offbeat-disco-loop.wav",
+          "note": "Recreación fiel 1:1 de `musica.m4a` desde cero (`107.14 BPM`, `Dmaj9 -> E6/9 -> F#m9 -> C#7`, bolsillo offbeat `1&, 2&, 3&, 4&`, charles disco abierto y sidechain, bucle 16 compases)",
+          "category": "referencia",
+          "isLoop": true,
+          "durationSec": 35.84,
+          "durationFormatted": "0:36",
+          "sizeBytes": 10322022,
+          "sizeFormatted": "9.8 MB"
+        },
+        {
+          "name": "07-variante-fiel-rhodes-hammond-warm-loop",
+          "filename": "07-variante-fiel-rhodes-hammond-warm-loop.wav",
+          "ext": "wav",
+          "path": "projects/09-inspiracion-y-referencias/07-variante-fiel-rhodes-hammond-warm-loop.wav",
+          "note": "Variante fiel cálida con Fender Rhodes + Órgano Hammond B3 + Strat suave (`107.14 BPM`, ideal para hablar encima en directos, bucle 16 compases)",
+          "category": "referencia",
+          "isLoop": true,
+          "durationSec": 35.84,
+          "durationFormatted": "0:36",
+          "sizeBytes": 10322022,
+          "sizeFormatted": "9.8 MB"
+        },
+        {
+          "name": "08-variante-fiel-clavinet-guitar-funk-loop",
+          "filename": "08-variante-fiel-clavinet-guitar-funk-loop.wav",
+          "ext": "wav",
+          "path": "projects/09-inspiracion-y-referencias/08-variante-fiel-clavinet-guitar-funk-loop.wav",
+          "note": "Variante fiel energética con Doble Guitarra Strat + Hohner Clavinet D6 + Poly-Synth (`107.14 BPM`, ideal para sala de espera o intro, bucle 16 compases)",
+          "category": "referencia",
+          "isLoop": true,
+          "durationSec": 35.84,
+          "durationFormatted": "0:36",
+          "sizeBytes": 10322022,
+          "sizeFormatted": "9.8 MB"
+        },
+        {
+          "name": "09-variante-fiel-nu-disco-sincopado-loop",
+          "filename": "09-variante-fiel-nu-disco-sincopado-loop.wav",
+          "ext": "wav",
+          "path": "projects/09-inspiracion-y-referencias/09-variante-fiel-nu-disco-sincopado-loop.wav",
+          "note": "Variante fiel Nu-Disco con síncopa `1.0 + 2.&` sobre la misma progresión `Dmaj9 -> E6/9 -> F#m9 -> C#7` (`107.14 BPM`, bucle 16 compases)",
+          "category": "referencia",
+          "isLoop": true,
+          "durationSec": 35.84,
+          "durationFormatted": "0:36",
+          "sizeBytes": 10322022,
+          "sizeFormatted": "9.8 MB"
+        },
+        {
+          "name": "musica",
+          "filename": "musica.m4a",
+          "ext": "m4a",
+          "path": "projects/09-inspiracion-y-referencias/musica.m4a",
+          "note": "Grabación original completa de referencia (3:40, fuente para el análisis de 22 ciclos)",
+          "category": "referencia",
+          "isLoop": false,
+          "durationSec": 220.5,
+          "durationFormatted": "3:40",
+          "sizeBytes": 1383231,
+          "sizeFormatted": "1.3 MB"
         }
       ]
     }

@@ -3,6 +3,7 @@
 
 import json
 import re
+import subprocess
 import wave
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,13 +34,20 @@ def format_size(num_bytes: int) -> str:
 
 
 def read_wav_duration(file_path: Path) -> float:
-    if file_path.suffix.lower() != ".wav":
-        return 0.0
+    if file_path.suffix.lower() == ".wav":
+        try:
+            with wave.open(str(file_path), "rb") as w:
+                frames = w.getnframes()
+                rate = w.getframerate()
+                return frames / float(rate) if rate > 0 else 0.0
+        except Exception:
+            return 0.0
     try:
-        with wave.open(str(file_path), "rb") as w:
-            frames = w.getnframes()
-            rate = w.getframerate()
-            return frames / float(rate) if rate > 0 else 0.0
+        res = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(file_path)],
+            capture_output=True, text=True, check=True,
+        )
+        return float(res.stdout.strip())
     except Exception:
         return 0.0
 
@@ -207,6 +215,15 @@ def main() -> None:
     js_content = f"window.SOUND_CATALOG = {json.dumps(catalog, ensure_ascii=False, indent=2)};\n"
     js_path.write_text(js_content, encoding="utf-8")
     update_readme_stats(catalog)
+
+    index_path = ROOT / "index.html"
+    if index_path.is_file():
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+        idx_txt = index_path.read_text(encoding="utf-8")
+        idx_new = re.sub(r'<script src="catalog\.js(?:\?v=[^"]*)?"></script>', f'<script src="catalog.js?v={stamp}"></script>', idx_txt)
+        if idx_new != idx_txt:
+            index_path.write_text(idx_new, encoding="utf-8")
+
     print(
         f"Catálogo actualizado: {catalog['totalTracks']} sonidos en "
         f"{len(catalog['projects'])} proyectos ({catalog['totalSizeFormatted']})."

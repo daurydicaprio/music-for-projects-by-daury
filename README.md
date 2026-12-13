@@ -59,7 +59,7 @@ Consulta la skill en [skills/sonic-identity-dsp/SKILL.md](skills/sonic-identity-
 <!-- REPO_STATS_START -->
 ## Tamaño del repositorio
 
-- **Proyectos activos:** 9 (87 pistas finales en la web)
-- **Tamaño de pistas finales:** 524.8 MB
-- **Tamaño total del repositorio (sin `.git`/`.venv`):** 631.8 MB (61.7% del límite recomendado de 1.0 GB en GitHub / GitHub Pages)
+- **Proyectos activos:** 9 (92 pistas finales en la web)
+- **Tamaño de pistas finales:** 570.4 MB
+- **Tamaño total del repositorio (sin `.git`/`.venv`):** 677.4 MB (66.2% del límite recomendado de 1.0 GB en GitHub / GitHub Pages)
 <!-- REPO_STATS_END -->
