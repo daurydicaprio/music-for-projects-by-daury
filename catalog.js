@@ -1,8 +1,8 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-13T22:12:18.271440+00:00",
-  "totalTracks": 75,
-  "totalSizeBytes": 506463000,
-  "totalSizeFormatted": "483.0 MB",
+  "generatedAt": "2026-12-13T22:21:34.818297+00:00",
+  "totalTracks": 76,
+  "totalSizeBytes": 516798804,
+  "totalSizeFormatted": "492.9 MB",
   "projects": [
     {
       "id": "01-daury-dicaprio",
@@ -1056,7 +1056,7 @@ window.SOUND_CATALOG = {
         "Uso: Referencia de mezcla, groove y tímbrica (órgano funk, guitarra/Rhodes, marimba pop-chill) antes de producir versiones finales para un proyecto específico."
       ],
       "color": "#64748b",
-      "count": 4,
+      "count": 5,
       "tracks": [
         {
           "name": "01_funk_organo_107bpm",
@@ -1102,13 +1102,26 @@ window.SOUND_CATALOG = {
           "filename": "04_musica_original_limpia.wav",
           "ext": "wav",
           "path": "projects/09-inspiracion-y-referencias/04_musica_original_limpia.wav",
-          "note": "Pista de referencia limpia",
+          "note": "Pista de referencia limpia (grabación original)",
           "category": "referencia",
           "isLoop": false,
           "durationSec": 18.02,
           "durationFormatted": "0:18",
           "sizeBytes": 5190438,
           "sizeFormatted": "4.9 MB"
+        },
+        {
+          "name": "05-recreacion-studio-desde-cero-loop",
+          "filename": "05-recreacion-studio-desde-cero-loop.wav",
+          "ext": "wav",
+          "path": "projects/09-inspiracion-y-referencias/05-recreacion-studio-desde-cero-loop.wav",
+          "note": "Recreación de estudio 100% desde cero de la pista original (`107 BPM`, `E -> F#m7 -> A6 -> C#7 -> E -> D -> A/F#m7 -> E`, bucle 16 compases)",
+          "category": "referencia",
+          "isLoop": true,
+          "durationSec": 35.89,
+          "durationFormatted": "0:36",
+          "sizeBytes": 10335804,
+          "sizeFormatted": "9.9 MB"
         }
       ]
     }
