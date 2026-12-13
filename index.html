@@ -990,7 +990,7 @@
   </div>
 
   <audio id="audio" crossorigin="anonymous"></audio>
-  <script src="catalog.js"></script>
+  <script src="catalog.js?v=20261213d"></script>
   <script>
     const ICON_PLAY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
     const ICON_PAUSE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
@@ -1349,7 +1349,8 @@
 
       state.currentIndex = idx;
       audio.dataset.currentPath = track.path;
-      audio.src = encodeURI(track.path);
+      const cacheVer = catalog.generatedAt ? `?v=${encodeURIComponent(catalog.generatedAt)}` : "";
+      audio.src = encodeURI(track.path) + cacheVer;
       audio.play();
 
       setThemeAccent(track.projectColor);

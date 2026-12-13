@@ -1,5 +1,5 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-13T23:01:03.767902+00:00",
+  "generatedAt": "2026-12-13T23:06:13.370740+00:00",
   "totalTracks": 87,
   "totalSizeBytes": 550260384,
   "totalSizeFormatted": "524.8 MB",
@@ -1258,7 +1258,7 @@ window.SOUND_CATALOG = {
           "filename": "05-recreacion-studio-desde-cero-loop.wav",
           "ext": "wav",
           "path": "projects/09-inspiracion-y-referencias/05-recreacion-studio-desde-cero-loop.wav",
-          "note": "Recreación de estudio 100% desde cero de la pista original (`107 BPM`, `E -> F#m7 -> A6 -> C#7 -> E -> D -> A/F#m7 -> E`, bucle 16 compases)",
+          "note": "Recreación de estudio 100% desde cero de la pista original (`107.14 BPM`, `Amaj7 -> F#m7, Amaj7 -> C#7, Esus4 -> Dadd9, Amaj7 -> E`, bucle 8 compases)",
           "category": "referencia",
           "isLoop": true,
           "durationSec": 17.92,
