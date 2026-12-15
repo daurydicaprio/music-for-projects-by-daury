@@ -220,7 +220,11 @@ def main() -> None:
     if index_path.is_file():
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
         idx_txt = index_path.read_text(encoding="utf-8")
-        idx_new = re.sub(r'<script src="catalog\.js(?:\?v=[^"]*)?"></script>', f'<script src="catalog.js?v={stamp}"></script>', idx_txt)
+        idx_new = re.sub(
+            r'(<script src="catalog\.js(?:\?v=[^"]*)?"></script>|\?v=[0-9]{14})',
+            lambda m: f'<script src="catalog.js?v={stamp}"></script>' if m.group(0).startswith("<script") else f"?v={stamp}",
+            idx_txt,
+        )
         if idx_new != idx_txt:
             index_path.write_text(idx_new, encoding="utf-8")
 

@@ -990,8 +990,27 @@
   </div>
 
   <audio id="audio"></audio>
-  <script src="catalog.js?v=20261213234430"></script>
   <script>
+    (function () {
+      const s = document.createElement("script");
+      s.src = location.protocol === "file:" ? "catalog.js" : "catalog.js?v=20261215130213";
+      s.onload = () => {
+        if (typeof window.__bootVault === "function") window.__bootVault();
+      };
+      s.onerror = () => {
+        const lib = document.getElementById("library");
+        if (lib) {
+          lib.innerHTML = '<div class="empty">No se pudo cargar catalog.js en esta ruta.</div>';
+        }
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    let __vaultBooted = false;
+    window.__bootVault = function () {
+    if (__vaultBooted) return;
+    __vaultBooted = true;
     const ICON_PLAY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
     const ICON_PAUSE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
     const ICON_DL = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
@@ -1491,6 +1510,10 @@
     renderTypePills();
     renderLibrary();
     requestAnimationFrame(drawVisualizer);
+    };
+    if (window.SOUND_CATALOG) {
+      window.__bootVault();
+    }
   </script>
 </body>
 </html>
