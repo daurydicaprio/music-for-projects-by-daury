@@ -18,6 +18,7 @@ Carpeta de **referencias musicales, grabaciones originales y variantes de estudi
 | `04_musica_original_limpia.wav` | Extracto corto de 18 s de la grabación original con teléfono |
 | `musica.m4a` | Grabación original completa de referencia (3:40, fuente para el análisis de 22 ciclos) |
 | `music-original-desde-cero.wav` | Nueva interpretación instrumental generada 100% desde cero en Python (`scripts/music_original_desde_cero.py`) a partir de una partitura de 4 compases (`107.143 BPM`, 368 notas) |
+| `music-original-groove-sincronizado.wav` | Interpretación 100% desde cero en Python (`scripts/music_original_groove_sincronizado.py`) con micro-bolsillo sincronizado por pulso en la melodía, ataque de brillo suavizado (sin campana seca), cuerdas controladas y pandereta afinada (`107.143 BPM`, 4 compases × 24 vueltas) |
 | `05-variante-funk-piano-strat-107bpm-loop.wav` | Variante rescatada de estudio: Funk Piano + Guitarra Stratocaster + Clavinet (`107 BPM`, `E -> F#m7 -> A6 -> C#7 -> D -> E`, bucle 16 compases) |
 | `06-recreacion-exacta-original-offbeat-disco-loop.wav` | Recreación fiel 1:1 de `musica.m4a` desde cero (`107.14 BPM`, `Dmaj9 -> E6/9 -> F#m9 -> C#7`, bolsillo offbeat `1&, 2&, 3&, 4&`, charles disco abierto y sidechain, bucle 16 compases) |
 | `07-variante-fiel-rhodes-hammond-warm-loop.wav` | Variante fiel cálida con Fender Rhodes + Órgano Hammond B3 + Strat suave (`107.14 BPM`, ideal para hablar encima en directos, bucle 16 compases) |

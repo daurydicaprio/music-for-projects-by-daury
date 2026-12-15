@@ -1,8 +1,8 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-15T20:17:04.827039+00:00",
-  "totalTracks": 93,
-  "totalSizeBytes": 660038101,
-  "totalSizeFormatted": "629.5 MB",
+  "generatedAt": "2026-12-15T21:10:01.757115+00:00",
+  "totalTracks": 94,
+  "totalSizeBytes": 721969767,
+  "totalSizeFormatted": "688.5 MB",
   "projects": [
     {
       "id": "01-daury-dicaprio",
@@ -1199,7 +1199,7 @@ window.SOUND_CATALOG = {
         "Bolsillo rítmico original: *French-Touch / Nu-Disco Offbeat* — bombo *four-on-the-floor* (1, 2, 3, 4) + caja/clap seca en 2 y 4 con bombeo *sidechain*, y golpes principales de piano eléctrico, piano de estudio, guitarra funk Stratocaster y *open disco hi-hat* (psshh!) en los contratiempos 1&, 2&, 3&, 4&."
       ],
       "color": "#64748b",
-      "count": 11,
+      "count": 12,
       "tracks": [
         {
           "name": "01_funk_organo_107bpm",
@@ -1329,6 +1329,19 @@ window.SOUND_CATALOG = {
           "durationSec": 215.04,
           "durationFormatted": "3:35",
           "sizeBytes": 61931656,
+          "sizeFormatted": "59.1 MB"
+        },
+        {
+          "name": "music-original-groove-sincronizado",
+          "filename": "music-original-groove-sincronizado.wav",
+          "ext": "wav",
+          "path": "projects/09-inspiracion-y-referencias/music-original-groove-sincronizado.wav",
+          "note": "Interpretación 100% desde cero en Python (`scripts/music_original_groove_sincronizado.py`) con micro-bolsillo sincronizado por pulso en la melodía, ataque de brillo suavizado (sin campana seca), cuerdas controladas y pandereta afinada (`107.143 BPM`, 4 compases × 24 vueltas)",
+          "category": "referencia",
+          "isLoop": false,
+          "durationSec": 215.04,
+          "durationFormatted": "3:35",
+          "sizeBytes": 61931666,
           "sizeFormatted": "59.1 MB"
         },
         {
