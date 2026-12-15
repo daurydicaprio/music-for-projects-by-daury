@@ -1,5 +1,7 @@
 # Music for Projects by Daury
 
+> **Reproductor web online:** https://daurydicaprio.github.io/music-for-projects-by-daury/
+
 Biblioteca central de identidades sonoras, música de sala de espera (*pre-stream*), fondos para voz y efectos de edición (*stingers*, *plecas*, *whooshes*) para podcasts, *live streams* y videos.
 
 Todas las piezas finales están renderizadas en **WAV estéreo de 48 kHz / 24 bits (`pcm_s24le`)**, normalizadas a **~`-16 LUFS`** con **`0` clips**.

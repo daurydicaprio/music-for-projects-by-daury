@@ -989,7 +989,7 @@
     </div>
   </div>
 
-  <audio id="audio" crossorigin="anonymous"></audio>
+  <audio id="audio"></audio>
   <script src="catalog.js?v=20261213234430"></script>
   <script>
     const ICON_PLAY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
@@ -1025,6 +1025,9 @@
     };
 
     const audio = document.getElementById("audio");
+    if (location.protocol !== "file:") {
+      audio.crossOrigin = "anonymous";
+    }
     const projectNav = document.getElementById("projectNav");
     const vaultStats = document.getElementById("vaultStats");
     const typePills = document.getElementById("typePills");
@@ -1075,6 +1078,14 @@
         .replace(/^\d+[-_]/, "")
         .replace(/[-_]+/g, " ")
         .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function escAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
     function formatTime(sec) {
@@ -1217,10 +1228,10 @@
                   </div>
                   <div class="track-info">
                     <div class="track-title-wrap">
-                      <span class="track-title" title="${track.filename}">${cleanTrackTitle(track.name)}</span>
+                      <span class="track-title" title="${escAttr(track.filename)}">${cleanTrackTitle(track.name)}</span>
                       ${isActive ? `<span class="eq-bars"><span></span><span></span><span></span></span>` : ""}
                     </div>
-                    ${track.note ? `<div class="track-note" title="${track.note}">${track.note}</div>` : ""}
+                    ${track.note ? `<div class="track-note" title="${escAttr(track.note)}">${track.note}</div>` : ""}
                   </div>
                   <div class="tag-group">
                     ${track.isLoop ? `<span class="tag loop-tag">Loop</span>` : ""}
@@ -1349,9 +1360,14 @@
 
       state.currentIndex = idx;
       audio.dataset.currentPath = track.path;
-      const cacheVer = catalog.generatedAt ? `?v=${encodeURIComponent(catalog.generatedAt)}` : "";
+      const cacheVer = location.protocol !== "file:" && catalog.generatedAt ? `?v=${encodeURIComponent(catalog.generatedAt)}` : "";
       audio.src = encodeURI(track.path) + cacheVer;
-      audio.play();
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch((err) => {
+          nowProject.textContent = `No se pudo reproducir (${err?.message || "error de audio"})`;
+        });
+      }
 
       setThemeAccent(track.projectColor);
       playerBar.classList.add("visible");
@@ -1412,6 +1428,10 @@
 
     audio.addEventListener("play", syncPlayUI);
     audio.addEventListener("pause", syncPlayUI);
+    audio.addEventListener("error", () => {
+      const code = audio.error ? `código ${audio.error.code}` : "archivo no accesible";
+      nowProject.textContent = `Error al cargar el audio (${code})`;
+    });
     audio.addEventListener("ended", () => {
       if (!state.loop && state.flatTracks.length > 0) {
         playIndex((state.currentIndex + 1) % state.flatTracks.length);
