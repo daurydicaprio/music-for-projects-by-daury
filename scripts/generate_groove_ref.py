@@ -117,21 +117,24 @@ def groove_bass_note(note_name: str, dur_s: float, vel: float = 0.75) -> np.ndar
 
 
 def kick_drum(vel: float = 0.85) -> np.ndarray:
-    """Warm, punchy chill-funk kick drum."""
+    """Warm, punchy chill-funk kick drum with smooth attack & tail fade."""
     n = int(0.28 * SR)
     t = np.arange(n, dtype=np.float64) / SR
-    # Pitch drop 135 Hz -> 48 Hz
     freq = 48.0 + 88.0 * np.exp(-38.0 * t)
-    phase = 2.0 * math.pi * np.cumsum(freq) / SR
+    phase = 2.0 * math.pi * (np.cumsum(freq) - freq[0]) / SR
     body = np.sin(phase) * np.exp(-11.0 * t)
-    # Soft beater click
-    click = np.sin(2.0 * math.pi * 1600.0 * t) * np.exp(-95.0 * t) * 0.12
-    sig = (body + click) * vel * 0.68
+    click = np.sin(2.0 * math.pi * 1600.0 * t) * np.exp(-95.0 * t) * 0.10
+    env = np.ones(n)
+    atk = int(0.002 * SR)
+    env[:atk] = np.linspace(0.0, 1.0, atk)
+    fo = int(0.025 * SR)
+    env[-fo:] *= 0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo))
+    sig = (body + click) * env * vel * 0.62
     return pan_stereo(sig, 0.0)
 
 
 def snare_clap(vel: float = 0.65, rng: np.random.Generator = None) -> np.ndarray:
-    """Tight, warm snare + soft clap layer."""
+    """Tight, warm snare + soft clap layer with clean transient attack."""
     if rng is None:
         rng = np.random.default_rng(11)
     n = int(0.20 * SR)
@@ -140,44 +143,54 @@ def snare_clap(vel: float = 0.65, rng: np.random.Generator = None) -> np.ndarray
     noise = rng.standard_normal(n)
     sos = signal.butter(2, [900.0 / (0.5 * SR), 5200.0 / (0.5 * SR)], btype="bandpass", output="sos")
     sn = signal.sosfilt(sos, noise) * np.exp(-19.0 * t)
-    sig = (tone + 0.85 * sn) * vel * 0.42
+    env = np.ones(n)
+    atk = int(0.0018 * SR)
+    env[:atk] = np.linspace(0.0, 1.0, atk)
+    fo = int(0.015 * SR)
+    env[-fo:] *= np.linspace(1.0, 0.0, fo)
+    sig = (tone + 0.85 * sn) * env * vel * 0.42
     return pan_stereo(sig, -0.04)
 
 
 def hihat_closed(vel: float = 0.40, open_hat: bool = False, rng: np.random.Generator = None) -> np.ndarray:
-    """Crisp closed or semi-open hi-hat."""
+    """Crisp band-limited hi-hat with 2ms attack (no clicks or >12.5kHz static)."""
     if rng is None:
         rng = np.random.default_rng(22)
     dur = 0.22 if open_hat else 0.065
     n = int(dur * SR)
     t = np.arange(n, dtype=np.float64) / SR
     noise = rng.standard_normal(n)
-    sos = signal.butter(2, 6500.0 / (0.5 * SR), btype="high", output="sos")
+    sos = signal.butter(2, [5200.0 / (0.5 * SR), 12200.0 / (0.5 * SR)], btype="bandpass", output="sos")
     hh = signal.sosfilt(sos, noise)
     decay = 14.0 if open_hat else 58.0
-    sig = hh * np.exp(-decay * t) * vel * 0.24
+    env = np.exp(-decay * t)
+    atk = int(0.002 * SR)
+    env[:atk] *= 0.5 * (1.0 - np.cos(math.pi * np.arange(atk) / atk))
+    fo = int(0.006 * SR)
+    env[-fo:] *= np.linspace(1.0, 0.0, fo)
+    sig = hh * env * vel * 0.24
     return pan_stereo(sig, 0.24)
 
 
 def apply_reverb(stereo: np.ndarray, wet: float = 0.16) -> np.ndarray:
-    """Tight, warm studio room reverb."""
+    """Tight, warm studio room reverb (L2-normalized Mid/Side with 180 Hz HPF)."""
     n = len(stereo)
     ir_len = int(0.85 * SR)
     t = np.arange(ir_len, dtype=np.float64) / SR
     decay = np.exp(-5.2 * t / 0.85)
-    sos_lp = signal.butter(2, 3400.0 / (0.5 * SR), btype="low", output="sos")
+    rng = np.random.default_rng(901)
+    mid_n = rng.standard_normal(ir_len) * decay
+    side_n = rng.standard_normal(ir_len) * decay * 0.40
+    ir = np.column_stack([mid_n + side_n, mid_n - side_n])
+    ir[: int(0.012 * SR), :] = 0.0
+    sos_bp = signal.butter(2, [180.0 / (0.5 * SR), 3400.0 / (0.5 * SR)], btype="bandpass", output="sos")
+    for ch in range(2):
+        ir[:, ch] = signal.sosfilt(sos_bp, ir[:, ch])
+        ir[:, ch] /= np.sqrt(np.sum(ir[:, ch] ** 2)) + 1e-12
+        ir[:, ch] *= 0.45
 
-    def make_ir(seed: int) -> np.ndarray:
-        r = np.random.default_rng(seed)
-        ir = r.standard_normal(ir_len) * decay
-        ir[: int(0.012 * SR)] = 0.0
-        ir = signal.sosfilt(sos_lp, ir)
-        ir /= np.sqrt(np.sum(ir * ir)) + 1e-12
-        return ir * 0.40
-
-    mono_in = 0.5 * (stereo[:, 0] + stereo[:, 1])
-    rev_l = signal.oaconvolve(mono_in, make_ir(901), mode="full")[:n]
-    rev_r = signal.oaconvolve(mono_in, make_ir(902), mode="full")[:n]
+    rev_l = signal.oaconvolve(stereo[:, 0], ir[:, 0], mode="full")[:n]
+    rev_r = signal.oaconvolve(stereo[:, 1], ir[:, 1], mode="full")[:n]
 
     out = stereo.copy()
     out[:, 0] = (1.0 - wet * 0.25) * stereo[:, 0] + wet * rev_l
@@ -248,10 +261,15 @@ def build_groove():
     double_rev = apply_reverb(double_buf, wet=0.16)
     out = double_rev[len(buf) :]
 
-    # Gentle stereo tremolo / Rhodes warmth on output? Keep drums punchy, no tremolo on master.
+    # Loop-safe 30 Hz HPF + transparent headroom
+    pad = int(0.5 * SR)
+    sos_hp = signal.butter(2, 30.0 / (0.5 * SR), btype="high", output="sos")
+    wrapped = np.vstack([out[-pad:], out])
+    out[:, 0] = signal.sosfilt(sos_hp, wrapped[:, 0])[pad:]
+    out[:, 1] = signal.sosfilt(sos_hp, wrapped[:, 1])[pad:]
     peak = np.max(np.abs(out))
-    if peak > 0.92:
-        out *= 0.88 / peak
+    if peak > 0.90:
+        out *= 0.86 / peak
     wavfile.write(RAW_PATH, SR, out.astype(np.float32))
     print(f"Generated raw groove ({DUR:.3f}s) -> {RAW_PATH}")
 

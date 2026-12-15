@@ -65,33 +65,63 @@ def add_stereo(buf: np.ndarray, audio: np.ndarray, start_s: float, loop_wrap: bo
 
 
 def apply_reverb(stereo: np.ndarray, wet: float = 0.22, ir_dur: float = 1.2, lpf_hz: float = 3400.0) -> np.ndarray:
+    """L2-normalized Mid/Side convolution reverb with 180 Hz HPF for clean low-end phase."""
     n = len(stereo)
     ir_len = int(ir_dur * SR)
     t = np.arange(ir_len, dtype=np.float64) / SR
     decay = np.exp(-4.2 * t / ir_dur)
-    sos_lp = signal.butter(2, lpf_hz / (0.5 * SR), btype="low", output="sos")
+    rng = np.random.default_rng(411)
+    mid_n = rng.standard_normal(ir_len) * decay
+    side_n = rng.standard_normal(ir_len) * decay * 0.42
+    ir = np.column_stack([mid_n + side_n, mid_n - side_n])
+    pre = int(0.012 * SR)
+    ir[:pre, :] = 0.0
+    hi_cut = min(lpf_hz, 0.45 * SR)
+    sos_bp = signal.butter(2, [180.0 / (0.5 * SR), hi_cut / (0.5 * SR)], btype="bandpass", output="sos")
+    for ch in range(2):
+        ir[:, ch] = signal.sosfilt(sos_bp, ir[:, ch])
+        ir[:, ch] /= np.sqrt(np.sum(ir[:, ch] ** 2)) + 1e-12
+        ir[:, ch] *= 0.48
 
-    def make_ir(seed: int) -> np.ndarray:
-        ir = np.random.default_rng(seed).standard_normal(ir_len) * decay
-        ir[: int(0.014 * SR)] = 0.0
-        ir = signal.sosfilt(sos_lp, ir)
-        ir /= np.sqrt(np.sum(ir * ir)) + 1e-12
-        return ir * 0.42
-
-    mono_in = 0.5 * (stereo[:, 0] + stereo[:, 1])
-    rev_l = signal.oaconvolve(mono_in, make_ir(411), mode="full")[:n]
-    rev_r = signal.oaconvolve(mono_in, make_ir(412), mode="full")[:n]
+    rev_l = signal.oaconvolve(stereo[:, 0], ir[:, 0], mode="full")[:n]
+    rev_r = signal.oaconvolve(stereo[:, 1], ir[:, 1], mode="full")[:n]
     out = stereo.copy()
     out[:, 0] = (1.0 - wet * 0.30) * stereo[:, 0] + wet * rev_l
     out[:, 1] = (1.0 - wet * 0.30) * stereo[:, 1] + wet * rev_r
     return out
 
 
+def soft_headroom(audio: np.ndarray, knee: float = 0.78, is_loop: bool = False) -> np.ndarray:
+    """Transparent soft-knee peak tamer above knee so loudnorm stays linear."""
+    x = audio.copy()
+    x -= np.mean(x, axis=0, keepdims=True)
+    sos_hp = signal.butter(2, 28.0 / (0.5 * SR), btype="high", output="sos")
+    if is_loop and len(x) > SR:
+        pad = int(0.5 * SR)
+        wrapped = np.vstack([x[-pad:], x])
+        x[:, 0] = signal.sosfilt(sos_hp, wrapped[:, 0])[pad:]
+        x[:, 1] = signal.sosfilt(sos_hp, wrapped[:, 1])[pad:]
+    else:
+        x[:, 0] = signal.sosfilt(sos_hp, x[:, 0])
+        x[:, 1] = signal.sosfilt(sos_hp, x[:, 1])
+    peak = np.max(np.abs(x))
+    if peak > 1e-9:
+        x = x * (0.90 / max(peak, 0.90))
+    abs_x = np.abs(x)
+    over = abs_x > knee
+    if np.any(over):
+        excess = (abs_x[over] - knee) / (1.0 - knee)
+        x[over] = np.sign(x[over]) * (knee + (1.0 - knee) * np.tanh(excess))
+    return x
+
+
 def save_raw(folder: str, name: str, audio: np.ndarray):
     os.makedirs(os.path.join(RAW_V2, folder), exist_ok=True)
+    is_loop = any(k in name for k in ("fondo", "espera", "groove", "loop"))
+    audio = soft_headroom(audio, is_loop=is_loop)
     peak = np.max(np.abs(audio))
-    if peak > 0.92:
-        audio = audio * (0.88 / peak)
+    if peak > 0.90:
+        audio = audio * (0.86 / peak)
     wavfile.write(os.path.join(RAW_V2, folder, name), SR, audio.astype(np.float32))
 
 
@@ -260,22 +290,25 @@ def synth_harp(note: str, dur: float = 2.0, vel: float = 0.55, pan: float = 0.0,
     a[N + 2] = -rho * 0.45 * frac
     ring = signal.lfilter([1.0], a, x)
     ring -= np.mean(ring)
+    fo = min(n // 4, int(0.06 * SR))
+    if fo > 0:
+        ring[-fo:] *= 0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo))
     return pan_stereo(ring * 0.68, pan)
 
 
 def synth_whoosh(dur: float = 1.6, start_hz: float = 250.0, end_hz: float = 2800.0, vel: float = 0.65) -> np.ndarray:
-    """Clean airy swept-filter noise whoosh for video & live transitions."""
+    """Clean airy swept-filter noise whoosh with positive Mid/Side stereo correlation."""
     n = int(dur * SR)
     rng = np.random.default_rng(88)
-    noise = rng.standard_normal((n, 2))
-    # Block-wise sweeping bandpass
-    out = np.zeros((n, 2))
+    mid = rng.standard_normal(n)
+    side = rng.standard_normal(n) * 0.32
+    noise = np.column_stack([mid + side, mid - side])
     t = np.linspace(0.0, 1.0, n)
     env = np.sin(math.pi * t) ** 1.6
-    # Simple 2-band crossfade sweep for smooth C-speed execution
     low_band = signal.sosfilt(signal.butter(2, [start_hz / (0.5 * SR), (start_hz * 3.0) / (0.5 * SR)], btype="bandpass", output="sos"), noise, axis=0)
     high_band = signal.sosfilt(signal.butter(2, [(end_hz * 0.4) / (0.5 * SR), end_hz / (0.5 * SR)], btype="bandpass", output="sos"), noise, axis=0)
     out = (low_band * (1.0 - t[:, None]) + high_band * (t[:, None])) * env[:, None] * vel * 0.45
+    out -= np.mean(out, axis=0, keepdims=True)
     return out
 
 
@@ -283,17 +316,30 @@ def synth_ekick(vel: float = 0.8) -> np.ndarray:
     n = int(0.24 * SR)
     t = np.arange(n, dtype=np.float64) / SR
     freq = 46.0 + 110.0 * np.exp(-48.0 * t)
-    sig = np.sin(2 * math.pi * np.cumsum(freq) / SR) * np.exp(-12.0 * t)
-    return pan_stereo(sig * vel * 0.65, 0.0)
+    phase = 2 * math.pi * (np.cumsum(freq) - freq[0]) / SR
+    env = np.exp(-12.0 * t)
+    atk = int(0.002 * SR)
+    env[:atk] *= np.linspace(0.0, 1.0, atk)
+    fo = int(0.025 * SR)
+    env[-fo:] *= 0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo))
+    sig = np.sin(phase) * env
+    return pan_stereo(sig * vel * 0.62, 0.0)
 
 
 def synth_tick(vel: float = 0.45, pan: float = 0.15, rng=None) -> np.ndarray:
+    """Clean band-limited broadcast tick/hat with smooth 2.5ms attack (no clicks or ultrasonic hash)."""
     if rng is None:
         rng = np.random.default_rng(5)
-    n = int(0.04 * SR)
+    n = int(0.042 * SR)
     t = np.arange(n, dtype=np.float64) / SR
-    sig = signal.sosfilt(signal.butter(2, 4500.0 / (0.5 * SR), btype="high", output="sos"), rng.standard_normal(n))
-    return pan_stereo(sig * np.exp(-90.0 * t) * vel * 0.25, pan)
+    sos = signal.butter(2, [4200.0 / (0.5 * SR), 11200.0 / (0.5 * SR)], btype="bandpass", output="sos")
+    sig = signal.sosfilt(sos, rng.standard_normal(n))
+    env = np.exp(-82.0 * t)
+    atk = int(0.0025 * SR)
+    env[:atk] *= 0.5 * (1.0 - np.cos(math.pi * np.arange(atk) / atk))
+    fo = int(0.005 * SR)
+    env[-fo:] *= np.linspace(1.0, 0.0, fo)
+    return pan_stereo(sig * env * vel * 0.26, pan)
 
 
 # ==============================================================================
@@ -325,17 +371,17 @@ def build_techdicto_v2():
     for b in range(29):
         ch, rt = prog[b % 4]
         tb = b * bar
-        add_stereo(buf, synth_supersaw_pad(ch, bar * 1.06, 0.20, 0.3, 0.35, 1150.0), tb, True)
+        add_stereo(buf, synth_supersaw_pad(ch, bar * 1.06, 0.26, 0.3, 0.35, 1350.0), tb, True)
         # 8th-note driving synth bass
         for st in range(8):
-            add_stereo(buf, synth_synth_bass(rt, 0.35 * beat, 0.52 if st % 2 == 0 else 0.38, 520.0), tb + st * 0.5 * beat, True)
+            add_stereo(buf, synth_synth_bass(rt, 0.35 * beat, 0.42 if st % 2 == 0 else 0.30, 560.0), tb + st * 0.5 * beat, True)
         # Sparse glassy FM arpeggio
         for st in [0, 3, 6]:
-            add_stereo(buf, synth_fm_bell(ch[st % 4], 0.5, 0.28, 1.6, 0.22), tb + st * 0.5 * beat, True)
+            add_stereo(buf, synth_fm_bell(ch[st % 4], 0.5, 0.34, 1.5, 0.22), tb + st * 0.5 * beat, True)
         for k in [0.0, 2.0]:
-            add_stereo(buf, synth_ekick(0.55), tb + k * beat, True)
+            add_stereo(buf, synth_ekick(0.50), tb + k * beat, True)
         for h in range(8):
-            add_stereo(buf, synth_tick(0.30 if h % 2 == 1 else 0.16, 0.20, rng), tb + h * 0.5 * beat, True)
+            add_stereo(buf, synth_tick(0.28 if h % 2 == 1 else 0.16, 0.20, rng), tb + h * 0.5 * beat, True)
     save_raw("Techdicto", "TD_v2_01_fondo_synthwave_chill.wav", apply_reverb(np.vstack([buf, buf]), 0.18, 0.9, 3600.0)[len(buf):])
 
     # TD_v2_02_fondo_ambient_cyber (60s loop, no drums, deep cyber pad + sonar pings)
@@ -415,20 +461,23 @@ def build_racionalitico_v2():
     for b in range(26):
         ch, rt = prog[b % 4]
         tb = b * bar2
-        add_stereo(buf, synth_bowed_strings(ch, bar2 * 1.08, 0.34, 0.35, 0.4), tb, True)
+        add_stereo(buf, synth_bowed_strings(ch, bar2 * 1.08, 0.38, 0.35, 0.4), tb, True)
         for st in range(8):
-            add_stereo(buf, synth_synth_bass(rt, 0.32 * beat2, 0.45 if st % 2 == 0 else 0.30, 480.0), tb + st * 0.5 * beat2, True)
+            add_stereo(buf, synth_synth_bass(rt, 0.32 * beat2, 0.38 if st % 2 == 0 else 0.26, 520.0), tb + st * 0.5 * beat2, True)
         for k in [0.0, 2.0]:
-            add_stereo(buf, synth_ekick(0.45), tb + k * beat2, True)
+            add_stereo(buf, synth_ekick(0.42), tb + k * beat2, True)
         for st in range(8):
             add_stereo(buf, synth_tick(0.24, 0.15, rng), tb + st * 0.5 * beat2, True)
     save_raw("Racionalitico", "RAC_v2_02_fondo_tension_electoral.wav", apply_reverb(np.vstack([buf, buf]), 0.18, 0.9, 2800.0)[len(buf):])
 
     # RAC_v2_03_impacto_dato (1.8s)
     buf = np.zeros((int(1.8 * SR), 2))
-    add_stereo(buf, synth_timpani("D2", 0.90), 0.02)
-    add_stereo(buf, synth_marimba("A4", 0.65, 0.65, 0.1), 0.04)
-    save_raw("Racionalitico", "RAC_v2_03_impacto_dato.wav", apply_reverb(buf, 0.22, 1.0, 2800.0))
+    add_stereo(buf, synth_timpani("D2", 0.78), 0.02)
+    add_stereo(buf, synth_marimba("A4", 0.65, 0.72, 0.1), 0.04)
+    out = apply_reverb(buf, 0.22, 1.0, 2800.0)
+    fo = int(0.18 * SR)
+    out[-fo:] *= (0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo)))[:, None]
+    save_raw("Racionalitico", "RAC_v2_03_impacto_dato.wav", out)
 
     # RAC_v2_04_alerta_en_vivo (1.5s)
     buf = np.zeros((int(1.5 * SR), 2))
@@ -508,27 +557,42 @@ def build_edicion_lives():
     n = int(0.5 * SR)
     t = np.arange(n, dtype=np.float64) / SR
     f = 420.0 + 480.0 * np.exp(-45.0 * t)
-    pop = np.sin(2 * math.pi * np.cumsum(f) / SR) * np.exp(-32.0 * t) * 0.65
+    phase = 2 * math.pi * (np.cumsum(f) - f[0]) / SR
+    env = np.exp(-26.0 * t)
+    atk = int(0.002 * SR)
+    env[:atk] *= 0.5 * (1.0 - np.cos(math.pi * np.arange(atk) / atk))
+    fo = int(0.035 * SR)
+    env[-fo:] *= np.linspace(1.0, 0.0, fo)
+    pop = np.sin(phase) * env * 0.60
     save_raw("Edicion_y_Lives", "SFX_03_pop_ui.wav", pan_stereo(pop, 0.0))
 
     # SFX_04_sub_impacto (1.5s)
     buf = np.zeros((int(1.5 * SR), 2))
-    add_stereo(buf, synth_timpani("C2", 0.92), 0.01)
-    add_stereo(buf, synth_ekick(0.85), 0.01)
-    save_raw("Edicion_y_Lives", "SFX_04_sub_impacto.wav", apply_reverb(buf, 0.22, 0.9))
+    add_stereo(buf, synth_timpani("C2", 0.78), 0.015)
+    add_stereo(buf, synth_ekick(0.70), 0.015)
+    out = apply_reverb(np.tanh(1.12 * buf), 0.22, 0.9)
+    fo = int(0.22 * SR)
+    out[-fo:] *= (0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo)))[:, None]
+    save_raw("Edicion_y_Lives", "SFX_04_sub_impacto.wav", out)
 
     # SFX_05_alerta_superchat (1.2s)
     buf = np.zeros((int(1.2 * SR), 2))
     add_stereo(buf, synth_fm_bell("G5", 0.45, 0.55, 1.3, -0.12), 0.02)
     add_stereo(buf, synth_fm_bell("C6", 0.65, 0.60, 1.4, 0.12), 0.13)
-    save_raw("Edicion_y_Lives", "SFX_05_alerta_superchat.wav", apply_reverb(buf, 0.18, 0.6))
+    out = apply_reverb(buf, 0.18, 0.6)
+    fo = int(0.15 * SR)
+    out[-fo:] *= (0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo)))[:, None]
+    save_raw("Edicion_y_Lives", "SFX_05_alerta_superchat.wav", out)
 
     # SFX_06_inicio_live_cuenta (3.2s: 3 soft ticks + uplifting resolve)
     buf = np.zeros((int(3.2 * SR), 2))
     for i in range(3):
         add_stereo(buf, synth_marimba("G4", 0.25, 0.55, 0.0), 0.15 + i * 0.75)
-    add_stereo(buf, synth_fm_bell("G5", 1.1, 0.62, 1.5, 0.0), 2.40)
-    save_raw("Edicion_y_Lives", "SFX_06_inicio_live_cuenta.wav", apply_reverb(buf, 0.20, 0.8))
+    add_stereo(buf, synth_fm_bell("G5", 0.85, 0.62, 1.5, 0.0), 2.35)
+    out = apply_reverb(buf, 0.20, 0.75)
+    fo = int(0.45 * SR)
+    out[-fo:] *= (0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo)))[:, None]
+    save_raw("Edicion_y_Lives", "SFX_06_inicio_live_cuenta.wav", out)
 
 
 if __name__ == "__main__":

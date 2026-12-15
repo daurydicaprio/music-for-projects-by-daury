@@ -66,7 +66,7 @@ def apply_reverb(stereo: np.ndarray, wet: float = 0.20, ir_dur: float = 1.3, lpf
     mid_n = rng.standard_normal(ir_len) * decay
     side_n = rng.standard_normal(ir_len) * decay * 0.45
     ir = np.column_stack((mid_n + side_n, mid_n - side_n))
-    sos = signal.butter(2, lpf_hz, btype="low", fs=SR, output="sos")
+    sos = signal.butter(2, [180.0, lpf_hz], btype="band", fs=SR, output="sos")
     ir[:, 0] = signal.sosfilt(sos, ir[:, 0])
     ir[:, 1] = signal.sosfilt(sos, ir[:, 1])
     pre = int(0.012 * SR)
@@ -95,19 +95,20 @@ def synth_crystal_keys(notes: list[str], dur: float, vel: float = 0.45, fi: floa
     r_ch = np.zeros(n)
     for idx, note in enumerate(notes):
         f = note_to_hz(note)
-        # Warm electric keys with subtle detuned bell harmonic
+        # Warm electric keys with phase-coherent stereo chorus movement
+        mod = (0.22 + 0.04 * idx) * np.sin(2 * np.pi * (0.75 + 0.11 * idx) * t)
+        ph = 2 * np.pi * f * t
         tone = (
-            1.00 * np.sin(2 * np.pi * f * t)
-            + 0.32 * np.sin(2 * np.pi * 2.0 * f * t) * np.exp(-2.8 * t)
-            + 0.14 * np.sin(2 * np.pi * 3.0 * f * t) * np.exp(-5.5 * t)
-            + 0.08 * np.sin(2 * np.pi * 4.0 * f * t) * np.exp(-9.0 * t)
+            1.00 * np.sin(ph + mod)
+            + 0.32 * np.sin(2.0 * ph + mod) * np.exp(-2.8 * t)
+            + 0.14 * np.sin(3.0 * ph) * np.exp(-5.5 * t)
+            + 0.08 * np.sin(4.0 * ph) * np.exp(-9.0 * t)
         )
-        # Gentle stereo chorus movement
-        detune = 0.35 + 0.08 * idx
         tone_r = (
-            1.00 * np.sin(2 * np.pi * (f + detune) * t)
-            + 0.32 * np.sin(2 * np.pi * 2.0 * (f + detune) * t) * np.exp(-2.8 * t)
-            + 0.14 * np.sin(2 * np.pi * 3.0 * f * t) * np.exp(-5.5 * t)
+            1.00 * np.sin(ph - mod)
+            + 0.32 * np.sin(2.0 * ph - mod) * np.exp(-2.8 * t)
+            + 0.14 * np.sin(3.0 * ph) * np.exp(-5.5 * t)
+            + 0.08 * np.sin(4.0 * ph) * np.exp(-9.0 * t)
         )
         l_ch += tone
         r_ch += tone_r
@@ -144,12 +145,14 @@ def synth_air_pad(notes: list[str], dur: float, vel: float = 0.25, fi: float = 0
     for i, note in enumerate(notes):
         f = note_to_hz(note)
         lfo = 1.0 + 0.0015 * np.sin(2 * np.pi * (0.25 + 0.07 * i) * t)
-        s1 = np.sin(2 * np.pi * f * lfo * t) + 0.25 * np.sin(2 * np.pi * 2 * f * t)
-        s2 = np.sin(2 * np.pi * (f * 1.002) * t) + 0.25 * np.sin(2 * np.pi * 2 * (f * 0.998) * t)
+        ph = 2 * np.pi * f * lfo * t
+        mod = 0.28 * np.sin(2 * np.pi * (0.32 + 0.06 * i) * t)
+        s1 = np.sin(ph + mod) + 0.25 * np.sin(2 * ph + mod)
+        s2 = np.sin(ph - mod) + 0.25 * np.sin(2 * ph - mod)
         out[:, 0] += s1
         out[:, 1] += s2
     out /= max(1, len(notes))
-    sos = signal.butter(2, 1600.0, btype="low", fs=SR, output="sos")
+    sos = signal.butter(2, 2100.0, btype="low", fs=SR, output="sos")
     out[:, 0] = signal.sosfilt(sos, out[:, 0])
     out[:, 1] = signal.sosfilt(sos, out[:, 1])
     env = np.ones(n)
@@ -180,6 +183,8 @@ def synth_soft_kick(vel: float = 0.72) -> np.ndarray:
     freq = 48.0 + 75.0 * np.exp(-38.0 * t)
     phase = 2 * np.pi * np.cumsum(freq) / SR
     sig = np.sin(phase) * np.exp(-11.0 * t) * np.minimum(1.0, t / 0.003)
+    rel = min(n, max(1, int(SR * 0.025)))
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel)
     return pan_stereo(sig * vel, 0.0)
 
 
@@ -202,6 +207,10 @@ def synth_brush_hat(vel: float = 0.18, pan: float = -0.22, rng=None) -> np.ndarr
     noise = rng.standard_normal(n) * np.exp(-75.0 * t)
     sos = signal.butter(2, [4500.0, 11000.0], btype="band", fs=SR, output="sos")
     sig = signal.sosfilt(sos, noise)
+    att = min(n, max(1, int(SR * 0.002)))
+    rel = min(n, max(1, int(SR * 0.005)))
+    sig[:att] *= np.linspace(0.0, 1.0, att)
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel)
     return pan_stereo(sig * vel, pan)
 
 
@@ -209,16 +218,20 @@ def synth_air_whoosh(dur: float = 2.0, vel: float = 0.55) -> np.ndarray:
     rng = np.random.default_rng(99)
     n = int(SR * dur)
     t = np.linspace(0, dur, n, endpoint=False)
-    noise = rng.standard_normal(n)
+    noise_m = rng.standard_normal(n)
+    noise_s = rng.standard_normal(n)
     env = np.sin(np.pi * t / dur) ** 1.6
     # Dual sweep: warm low-mid + airy shimmer
     sos_lo = signal.butter(2, [220.0, 1100.0], btype="band", fs=SR, output="sos")
     sos_hi = signal.butter(2, [1800.0, 5200.0], btype="band", fs=SR, output="sos")
-    lo = signal.sosfilt(sos_lo, noise)
-    hi = signal.sosfilt(sos_hi, noise)
+    lo_m = signal.sosfilt(sos_lo, noise_m)
+    hi_m = signal.sosfilt(sos_hi, noise_m)
+    lo_s = signal.sosfilt(sos_lo, noise_s)
+    hi_s = signal.sosfilt(sos_hi, noise_s)
     sweep = np.clip((t / dur) * 1.4 - 0.2, 0.0, 1.0)
-    mono = (lo * (1.0 - 0.5 * sweep) + hi * sweep * 0.7) * env * vel
-    return np.column_stack((mono, np.roll(mono, int(SR * 0.008)) * 0.96))
+    mid = (lo_m * (1.0 - 0.5 * sweep) + hi_m * sweep * 0.7) * env * vel
+    side = (lo_s * (1.0 - 0.5 * sweep) + hi_s * sweep * 0.7) * env * vel
+    return np.column_stack((mid + 0.35 * side, mid - 0.35 * side))
 
 
 # ==============================================================================
@@ -234,9 +247,29 @@ CHORDS = [
 
 def save_raw(name: str, audio: np.ndarray):
     os.makedirs(RAW_DIR, exist_ok=True)
+    sos_hp = signal.butter(2, 36.0, btype="high", fs=SR, output="sos")
+    if "loop" in name:
+        n = len(audio)
+        doubled = np.vstack((audio, audio))
+        audio = np.column_stack((
+            signal.sosfilt(sos_hp, doubled[:, 0])[n:],
+            signal.sosfilt(sos_hp, doubled[:, 1])[n:],
+        ))
+    else:
+        audio = np.column_stack((
+            signal.sosfilt(sos_hp, audio[:, 0]),
+            signal.sosfilt(sos_hp, audio[:, 1]),
+        ))
     peak = np.max(np.abs(audio))
-    if peak > 0.95:
-        audio = audio * (0.92 / peak)
+    if peak > 0:
+        x = audio / peak
+        abs_x = np.abs(x)
+        peak_soft = np.where(
+            abs_x > 0.72,
+            np.sign(x) * (0.72 + 0.28 * np.tanh((abs_x - 0.72) / 0.28)),
+            x,
+        )
+        audio = peak_soft * min(peak, 0.92)
     path = os.path.join(RAW_DIR, name)
     wavfile.write(path, SR, audio.astype(np.float32))
     return path
@@ -300,8 +333,8 @@ def build_fondo_coding_focus():
     for b in range(bars):
         chord, bass = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, synth_air_pad(chord[:4], bar * 1.04, 0.22, fi=0.4, fo=0.6), t0, loop_wrap=True)
-        add_stereo(buf, synth_round_sub(bass, bar * 0.85, 0.48), t0, loop_wrap=True)
+        add_stereo(buf, synth_air_pad(chord[:4], bar * 1.04, 0.26, fi=0.4, fo=0.6), t0, loop_wrap=True)
+        add_stereo(buf, synth_round_sub(bass, bar * 0.85, 0.36), t0, loop_wrap=True)
         # Subtle minimal pulse so voice stays 100% clear
         add_stereo(buf, synth_soft_kick(0.45), t0, loop_wrap=True)
         add_stereo(buf, synth_rim_click(0.20, 0.25), t0 + 2 * beat, loop_wrap=True)
@@ -309,8 +342,8 @@ def build_fondo_coding_focus():
             add_stereo(buf, synth_brush_hat(0.09, -0.25, rng), t0 + (s + 0.5) * beat, loop_wrap=True)
 
         # Gentle studio pluck pattern every bar
-        add_stereo(buf, synth_wood_pluck(chord[2], 0.8, 0.26, -0.28), t0 + 0.5 * beat, loop_wrap=True)
-        add_stereo(buf, synth_wood_pluck(chord[3], 0.8, 0.24, 0.28), t0 + 2.5 * beat, loop_wrap=True)
+        add_stereo(buf, synth_wood_pluck(chord[2], 0.8, 0.31, -0.28), t0 + 0.5 * beat, loop_wrap=True)
+        add_stereo(buf, synth_wood_pluck(chord[3], 0.8, 0.29, 0.28), t0 + 2.5 * beat, loop_wrap=True)
 
     buf = apply_reverb(buf, wet=0.20, ir_dur=1.2, lpf_hz=3200.0, loop=True)
     save_raw("02-fondo-coding-focus-loop.wav", buf)
@@ -327,9 +360,9 @@ def build_fondo_podcast():
     for b in range(bars):
         chord, bass = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, synth_crystal_keys(chord[:4], bar * 0.98, 0.36, fi=0.05, fo=0.5), t0, loop_wrap=True)
-        add_stereo(buf, synth_air_pad(chord[:3], bar * 1.05, 0.16, fi=0.5, fo=0.7), t0, loop_wrap=True)
-        add_stereo(buf, synth_round_sub(bass, bar * 0.9, 0.45), t0, loop_wrap=True)
+        add_stereo(buf, synth_crystal_keys(chord[:4], bar * 0.98, 0.44, fi=0.05, fo=0.5), t0, loop_wrap=True)
+        add_stereo(buf, synth_air_pad(chord[:3], bar * 1.05, 0.21, fi=0.5, fo=0.7), t0, loop_wrap=True)
+        add_stereo(buf, synth_round_sub(bass, bar * 0.9, 0.33), t0, loop_wrap=True)
 
     buf = apply_reverb(buf, wet=0.22, ir_dur=1.4, lpf_hz=3000.0, loop=True)
     save_raw("03-fondo-podcast-charla-loop.wav", buf)
@@ -379,10 +412,10 @@ def build_espera_deep_work():
     for b in range(bars):
         chord, bass = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, synth_crystal_keys(chord, bar * 0.96, 0.40), t0, loop_wrap=True)
-        add_stereo(buf, synth_round_sub(bass, bar * 0.90, 0.50), t0, loop_wrap=True)
-        add_stereo(buf, synth_soft_kick(0.55), t0, loop_wrap=True)
-        add_stereo(buf, synth_soft_kick(0.42), t0 + 2.5 * beat, loop_wrap=True)
+        add_stereo(buf, synth_crystal_keys(chord, bar * 0.96, 0.46), t0, loop_wrap=True)
+        add_stereo(buf, synth_round_sub(bass, bar * 0.90, 0.37), t0, loop_wrap=True)
+        add_stereo(buf, synth_soft_kick(0.46), t0, loop_wrap=True)
+        add_stereo(buf, synth_soft_kick(0.36), t0 + 2.5 * beat, loop_wrap=True)
         add_stereo(buf, synth_rim_click(0.24, 0.18), t0 + beat, loop_wrap=True)
         add_stereo(buf, synth_rim_click(0.24, 0.18), t0 + 3 * beat, loop_wrap=True)
         for s in range(8):
@@ -397,19 +430,28 @@ def build_sfx_and_outro():
     w = synth_air_whoosh(2.2, 0.62)
     add_stereo(w, synth_wood_pluck("Eb5", 1.1, 0.45, -0.2), 0.75)
     add_stereo(w, synth_wood_pluck("Ab5", 1.2, 0.48, 0.2), 0.92)
-    save_raw("06-transicion-capitulo.wav", apply_reverb(w, wet=0.24, ir_dur=1.0))
+    w_rev = apply_reverb(w, wet=0.24, ir_dur=1.0)
+    fo_w = min(len(w_rev), int(SR * 0.25))
+    w_rev[-fo_w:] *= np.cos(np.linspace(0, np.pi / 2, fo_w))[:, None]
+    save_raw("06-transicion-capitulo.wav", w_rev)
 
     # 07 Terminal comando OK
     ok = np.zeros((int(SR * 1.0), 2))
     add_stereo(ok, synth_wood_pluck("Eb5", 0.35, 0.52, -0.1), 0.02)
     add_stereo(ok, synth_wood_pluck("Ab5", 0.65, 0.60, 0.1), 0.11)
-    save_raw("07-terminal-comando-ok.wav", apply_reverb(ok, wet=0.16, ir_dur=0.6))
+    ok_rev = apply_reverb(ok, wet=0.16, ir_dur=0.6)
+    fo_ok = min(len(ok_rev), int(SR * 0.12))
+    ok_rev[-fo_ok:] *= np.cos(np.linspace(0, np.pi / 2, fo_ok))[:, None]
+    save_raw("07-terminal-comando-ok.wav", ok_rev)
 
     # 08 UI tip destacado
     tip = np.zeros((int(SR * 1.3), 2))
     add_stereo(tip, synth_crystal_keys(["Ab4", "C5", "Eb5", "G5"], 1.1, 0.50, fi=0.01, fo=0.5), 0.02)
     add_stereo(tip, synth_wood_pluck("Bb5", 0.8, 0.45, 0.22), 0.14)
-    save_raw("08-ui-tip-destacado.wav", apply_reverb(tip, wet=0.22, ir_dur=0.8))
+    tip_rev = apply_reverb(tip, wet=0.22, ir_dur=0.8)
+    fo_tip = min(len(tip_rev), int(SR * 0.15))
+    tip_rev[-fo_tip:] *= np.cos(np.linspace(0, np.pi / 2, fo_tip))[:, None]
+    save_raw("08-ui-tip-destacado.wav", tip_rev)
 
     # 09 Alerta pregunta live
     al = np.zeros((int(SR * 1.5), 2))

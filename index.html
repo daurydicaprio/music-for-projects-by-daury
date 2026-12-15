@@ -978,7 +978,7 @@
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
           </svg>
         </button>
-        <input type="range" id="volumeSlider" class="range vol-range" min="0" max="1" step="0.02" value="0.9" />
+        <input type="range" id="volumeSlider" class="range vol-range" min="0" max="1" step="0.01" value="0.8" title="Volumen (curva perceptual)" />
         <a id="nowDownload" class="dock-dl" download title="Descargar archivo WAV original">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
@@ -993,7 +993,7 @@
   <script>
     (function () {
       const s = document.createElement("script");
-      s.src = location.protocol === "file:" ? "catalog.js" : "catalog.js?v=20261215130213";
+      s.src = location.protocol === "file:" ? "catalog.js" : "catalog.js?v=20261215201704";
       s.onload = () => {
         if (typeof window.__bootVault === "function") window.__bootVault();
       };
@@ -1044,9 +1044,6 @@
     };
 
     const audio = document.getElementById("audio");
-    if (location.protocol !== "file:") {
-      audio.crossOrigin = "anonymous";
-    }
     const projectNav = document.getElementById("projectNav");
     const vaultStats = document.getElementById("vaultStats");
     const typePills = document.getElementById("typePills");
@@ -1069,7 +1066,24 @@
     const vizCanvas = document.getElementById("vizCanvas");
     const vizCtx = vizCanvas.getContext("2d");
 
+    // Perceptual volume curve calibrated with safe studio headroom:
+    // 100% slider = 0.42 (-7.5 dB) so even at 100% it never clips browser/PipeWire mixers;
+    // 80% default = 0.27 (-11.4 dB), 50% = 0.105 (-19.6 dB).
+    const MAX_AUDIO_GAIN = 0.42;
+    function applySliderVolume(rawVal) {
+      const v = Math.max(0, Math.min(1, Number(rawVal) || 0));
+      audio.volume = v === 0 ? 0 : Math.pow(v, 2.0) * MAX_AUDIO_GAIN;
+      volumeSlider.title = `Volumen: ${Math.round(v * 100)}%`;
+    }
+    try {
+      const savedVol = localStorage.getItem("soundVaultVolume");
+      if (savedVol !== null && Number.isFinite(Number(savedVol))) {
+        volumeSlider.value = String(Math.max(0, Math.min(1, Number(savedVol))));
+      }
+    } catch {}
+    applySliderVolume(volumeSlider.value);
     mainPlayBtn.innerHTML = ICON_PLAY;
+    let activeAccent = "#eab308";
 
     function hexToRgb(hex) {
       const clean = (hex || "#eab308").replace("#", "");
@@ -1079,8 +1093,10 @@
 
     function setThemeAccent(color) {
       const c = color || "#eab308";
+      activeAccent = c;
       document.documentElement.style.setProperty("--accent", c);
       document.documentElement.style.setProperty("--accent-rgb", hexToRgb(c));
+      if (audio.paused) renderVisualizerFrame();
     }
 
     function cleanProjectLabel(label) {
@@ -1307,69 +1323,89 @@
       });
     }
 
-    // Optional Web Audio API Visualizer (graceful fallback on file://)
-    let audioCtx = null;
-    let analyser = null;
-    let freqData = null;
+    // Lightweight canvas visualizer (never hijacks <audio> via AudioContext, preserving native playback fidelity)
     let vizPhase = 0;
+    let vizRafId = null;
 
-    function initVisualizer() {
-      if (audioCtx || location.protocol === "file:") return;
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AC();
-        const src = audioCtx.createMediaElementSource(audio);
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 32;
-        src.connect(analyser);
-        analyser.connect(audioCtx.destination);
-        freqData = new Uint8Array(analyser.frequencyBinCount);
-      } catch {
-        audioCtx = null;
-        analyser = null;
-      }
-    }
-
-    function drawVisualizer() {
+    function renderVisualizerFrame() {
       const w = vizCanvas.width;
       const h = vizCanvas.height;
       vizCtx.clearRect(0, 0, w, h);
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#eab308";
       const bars = 7;
       const gap = 4;
       const barW = (w - gap * (bars + 1)) / bars;
+      const isPlaying = !audio.paused;
 
-      if (analyser && !audio.paused) {
-        analyser.getByteFrequencyData(freqData);
-      }
-
-      vizPhase += 0.14;
+      if (isPlaying) vizPhase += 0.14;
+      vizCtx.fillStyle = isPlaying ? activeAccent : "rgba(255,255,255,0.18)";
       for (let i = 0; i < bars; i++) {
-        let ratio = 0.12;
-        if (!audio.paused) {
-          if (analyser && freqData) {
-            ratio = Math.max(0.14, freqData[i + 1] / 255);
-          } else {
-            ratio = 0.25 + 0.55 * Math.abs(Math.sin(vizPhase + i * 0.75));
-          }
-        }
+        const ratio = isPlaying ? 0.25 + 0.55 * Math.abs(Math.sin(vizPhase + i * 0.75)) : 0.12;
         const bh = Math.max(6, ratio * (h - 14));
         const x = gap + i * (barW + gap);
         const y = (h - bh) / 2;
-        vizCtx.fillStyle = audio.paused ? "rgba(255,255,255,0.18)" : accent;
         vizCtx.beginPath();
         vizCtx.roundRect(x, y, barW, bh, 3);
         vizCtx.fill();
       }
-      requestAnimationFrame(drawVisualizer);
+    }
+
+    function startVisualizer() {
+      if (vizRafId !== null) return;
+      const loop = () => {
+        renderVisualizerFrame();
+        if (!audio.paused) {
+          vizRafId = requestAnimationFrame(loop);
+        } else {
+          vizRafId = null;
+        }
+      };
+      vizRafId = requestAnimationFrame(loop);
+    }
+
+    function stopVisualizer() {
+      if (vizRafId !== null) {
+        cancelAnimationFrame(vizRafId);
+        vizRafId = null;
+      }
+      renderVisualizerFrame();
+    }
+
+    function updatePlayingRows() {
+      const currentPath = audio.dataset.currentPath || "";
+      const isPaused = audio.paused;
+      libraryEl.querySelectorAll(".track-row").forEach((row) => {
+        const isCurrent = row.dataset.path === currentPath;
+        const isActive = isCurrent && !isPaused;
+        row.classList.toggle("playing", isCurrent);
+
+        const iconEl = row.querySelector(".icon-play-sm");
+        if (iconEl) iconEl.innerHTML = isActive ? ICON_PAUSE : ICON_PLAY;
+
+        const titleWrap = row.querySelector(".track-title-wrap");
+        if (titleWrap) {
+          const eq = titleWrap.querySelector(".eq-bars");
+          if (isActive && !eq) {
+            titleWrap.insertAdjacentHTML("beforeend", `<span class="eq-bars"><span></span><span></span><span></span></span>`);
+          } else if (!isActive && eq) {
+            eq.remove();
+          }
+        }
+
+        const prog = row.querySelector(".row-progress");
+        if (prog) {
+          if (isCurrent) {
+            prog.id = "activeRowProgress";
+          } else {
+            if (prog.id === "activeRowProgress") prog.id = "";
+            prog.style.width = "0%";
+          }
+        }
+      });
     }
 
     function playIndex(idx) {
       const track = state.flatTracks[idx];
       if (!track) return;
-
-      initVisualizer();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
 
       if (audio.dataset.currentPath === track.path) {
         if (audio.paused) audio.play();
@@ -1394,12 +1430,14 @@
       nowProject.textContent = `${track.projectLabel} · ${track.durationFormatted || ""} · ${track.sizeFormatted}`;
       nowDownload.href = encodeURI(track.path);
       nowDownload.download = track.filename;
-      renderLibrary();
+      updatePlayingRows();
     }
 
     function syncPlayUI() {
       mainPlayBtn.innerHTML = audio.paused ? ICON_PLAY : ICON_PAUSE;
-      renderLibrary();
+      updatePlayingRows();
+      if (audio.paused) stopVisualizer();
+      else startVisualizer();
     }
 
     mainPlayBtn.addEventListener("click", () => {
@@ -1432,8 +1470,11 @@
     });
 
     volumeSlider.addEventListener("input", () => {
-      audio.volume = Number(volumeSlider.value);
-      if (audio.muted && audio.volume > 0) {
+      applySliderVolume(volumeSlider.value);
+      try {
+        localStorage.setItem("soundVaultVolume", volumeSlider.value);
+      } catch {}
+      if (audio.muted && Number(volumeSlider.value) > 0) {
         audio.muted = false;
         muteBtn.classList.remove("active");
       }
@@ -1509,7 +1550,7 @@
     renderSidebar();
     renderTypePills();
     renderLibrary();
-    requestAnimationFrame(drawVisualizer);
+    renderVisualizerFrame();
     };
     if (window.SOUND_CATALOG) {
       window.__bootVault();

@@ -25,9 +25,10 @@ RAW_ESP = os.path.join(BASE, "raw_espera")
 
 def save_esp(folder: str, name: str, audio: np.ndarray):
     os.makedirs(os.path.join(RAW_ESP, folder), exist_ok=True)
+    audio = v2.soft_headroom(audio, knee=0.72, is_loop=True)
     peak = np.max(np.abs(audio))
-    if peak > 0.92:
-        audio = audio * (0.88 / peak)
+    if peak > 0.88:
+        audio = audio * (0.85 / peak)
     wavfile.write(os.path.join(RAW_ESP, folder, name), SR, audio.astype(np.float32))
 
 
@@ -86,16 +87,16 @@ def build_fcl_espera():
         ch, rt = prog2[b % 4]
         tb = b * bar
         for idx, n in enumerate(ch):
-            v2.add_stereo(buf, ap.synth_rhodes(n, 3.2 * beat, 0.48, 0.78), tb + idx * 0.02, True)
+            v2.add_stereo(buf, ap.synth_rhodes(n, 3.2 * beat, 0.54, 0.88), tb + idx * 0.02, True)
         for st in [0, 2, 4, 6]:
-            v2.add_stereo(buf, ap.synth_pluck(ch[st % 4], 0.9 * beat, 0.34, 0.18, 2400.0, rng), tb + st * 0.5 * beat, True)
-        v2.add_stereo(buf, ap.synth_bass(rt, 2.5 * beat, 0.68, 420.0), tb, True)
-        v2.add_stereo(buf, gr.kick_drum(0.75), tb, True)
-        v2.add_stereo(buf, gr.kick_drum(0.60), tb + 2.5 * beat, True)
-        v2.add_stereo(buf, gr.snare_clap(0.48, rng), tb + 1.0 * beat, True)
-        v2.add_stereo(buf, gr.snare_clap(0.48, rng), tb + 3.0 * beat, True)
+            v2.add_stereo(buf, ap.synth_pluck(ch[st % 4], 0.9 * beat, 0.40, 0.18, 2800.0, rng), tb + st * 0.5 * beat, True)
+        v2.add_stereo(buf, ap.synth_bass(rt, 2.5 * beat, 0.54, 480.0), tb, True)
+        v2.add_stereo(buf, gr.kick_drum(0.58), tb, True)
+        v2.add_stereo(buf, gr.kick_drum(0.48), tb + 2.5 * beat, True)
+        v2.add_stereo(buf, gr.snare_clap(0.44, rng), tb + 1.0 * beat, True)
+        v2.add_stereo(buf, gr.snare_clap(0.44, rng), tb + 3.0 * beat, True)
         for st in range(8):
-            v2.add_stereo(buf, gr.hihat_closed(0.24, False, rng), tb + st * 0.5 * beat, True)
+            v2.add_stereo(buf, gr.hihat_closed(0.22, False, rng), tb + st * 0.5 * beat, True)
     save_esp("FinanzasConLibertad", "FCL_espera_02_lofi_esperanza.wav", v2.apply_reverb(np.vstack([buf, buf]), 0.22, 1.1, 2400.0)[len(buf):])
 
     # 3. FCL_espera_03_neo_soul_cafe (98 BPM, 16 bars = 39.184 s)
@@ -109,15 +110,15 @@ def build_fcl_espera():
         tb = b * bar
         for off in [0.0, 1.5, 2.75]:
             for n in ch:
-                v2.add_stereo(buf, ap.synth_rhodes(n, 0.9 * beat, 0.50, 0.95), tb + off * beat, True)
+                v2.add_stereo(buf, ap.synth_rhodes(n, 0.9 * beat, 0.56, 1.02), tb + off * beat, True)
         for off, d in [(0.0, 0.6), (1.5, 0.6), (2.25, 0.5), (3.0, 0.6)]:
-            v2.add_stereo(buf, ap.synth_bass(rt, d * beat, 0.72, 600.0), tb + off * beat, True)
+            v2.add_stereo(buf, ap.synth_bass(rt, d * beat, 0.56, 650.0), tb + off * beat, True)
         for k in [0.0, 1.75, 2.5]:
-            v2.add_stereo(buf, gr.kick_drum(0.78), tb + k * beat, True)
+            v2.add_stereo(buf, gr.kick_drum(0.62), tb + k * beat, True)
         for s in [1.0, 3.0]:
-            v2.add_stereo(buf, gr.snare_clap(0.55, rng), tb + s * beat, True)
+            v2.add_stereo(buf, gr.snare_clap(0.48, rng), tb + s * beat, True)
         for st in range(16):
-            v2.add_stereo(buf, gr.hihat_closed(0.28 if st % 2 == 0 else 0.16, False, rng), tb + st * 0.25 * beat, True)
+            v2.add_stereo(buf, gr.hihat_closed(0.24 if st % 2 == 0 else 0.14, False, rng), tb + st * 0.25 * beat, True)
     save_esp("FinanzasConLibertad", "FCL_espera_03_neo_soul_cafe.wav", v2.apply_reverb(np.vstack([buf, buf]), 0.18, 0.9)[len(buf):])
 
 
@@ -160,13 +161,13 @@ def build_td_espera():
         ch, rt = prog[b % 4]
         tb = b * bar
         for off in [0.0, 1.5, 3.0]:
-            v2.add_stereo(buf, v2.synth_supersaw_pad(ch, 1.2 * beat, 0.30, 0.12, 0.35, 1650.0), tb + off * beat, True)
-        v2.add_stereo(buf, v2.synth_synth_bass(rt, 2.2 * beat, 0.68, 500.0), tb, True)
-        v2.add_stereo(buf, v2.synth_fm_bell(ch[3], 0.8, 0.38, 2.2, 0.25), tb + 2.0 * beat, True)
+            v2.add_stereo(buf, v2.synth_supersaw_pad(ch, 1.2 * beat, 0.34, 0.12, 0.35, 1850.0), tb + off * beat, True)
+        v2.add_stereo(buf, v2.synth_synth_bass(rt, 2.2 * beat, 0.54, 540.0), tb, True)
+        v2.add_stereo(buf, v2.synth_fm_bell(ch[3], 0.8, 0.42, 2.0, 0.25), tb + 2.0 * beat, True)
         for k in [0.0, 2.5]:
-            v2.add_stereo(buf, v2.synth_ekick(0.72), tb + k * beat, True)
+            v2.add_stereo(buf, v2.synth_ekick(0.62), tb + k * beat, True)
         for s in [1.0, 3.0]:
-            v2.add_stereo(buf, gr.snare_clap(0.48, rng), tb + s * beat, True)
+            v2.add_stereo(buf, gr.snare_clap(0.46, rng), tb + s * beat, True)
     save_esp("Techdicto", "TD_espera_02_future_chill.wav", v2.apply_reverb(np.vstack([buf, buf]), 0.24, 1.1, 3800.0)[len(buf):])
 
     # 3. TD_espera_03_cyber_lofi (96 BPM, 12 bars = 30.000 s exact!)
@@ -178,12 +179,12 @@ def build_td_espera():
     for b in range(12):
         ch, rt = prog[b % 4]
         tb = b * bar
-        v2.add_stereo(buf, v2.synth_supersaw_pad(ch, bar * 1.12, 0.25, 0.4, 0.4, 980.0), tb, True)
+        v2.add_stereo(buf, v2.synth_supersaw_pad(ch, bar * 1.12, 0.32, 0.4, 0.4, 1280.0), tb, True)
         for st in [0, 3, 5]:
-            v2.add_stereo(buf, v2.synth_fm_bell(ch[st % 4], 0.7, 0.34, 1.5, -0.2), tb + st * 0.5 * beat, True)
-        v2.add_stereo(buf, v2.synth_synth_bass(rt, 3.0 * beat, 0.62, 420.0), tb, True)
+            v2.add_stereo(buf, v2.synth_fm_bell(ch[st % 4], 0.7, 0.38, 1.5, -0.2), tb + st * 0.5 * beat, True)
+        v2.add_stereo(buf, v2.synth_synth_bass(rt, 3.0 * beat, 0.48, 480.0), tb, True)
         for k in [0.0, 2.25]:
-            v2.add_stereo(buf, v2.synth_ekick(0.62), tb + k * beat, True)
+            v2.add_stereo(buf, v2.synth_ekick(0.54), tb + k * beat, True)
         for st in range(8):
             v2.add_stereo(buf, v2.synth_tick(0.24, 0.22, rng), tb + st * 0.5 * beat, True)
     save_esp("Techdicto", "TD_espera_03_cyber_lofi.wav", v2.apply_reverb(np.vstack([buf, buf]), 0.24, 1.1, 3400.0)[len(buf):])
@@ -242,13 +243,13 @@ def build_rac_espera():
     for b in range(16):
         ch, rt = prog[b % 4]
         tb = b * bar
-        v2.add_stereo(buf, v2.synth_bowed_strings(ch, bar * 1.08, 0.28, 0.4, 0.4), tb, True)
+        v2.add_stereo(buf, v2.synth_bowed_strings(ch, bar * 1.08, 0.36, 0.4, 0.4), tb, True)
         for off in [0.0, 1.5, 2.5, 3.0]:
-            v2.add_stereo(buf, ap.synth_bass(rt, 0.45 * beat, 0.66, 520.0), tb + off * beat, True)
+            v2.add_stereo(buf, ap.synth_bass(rt, 0.45 * beat, 0.52, 580.0), tb + off * beat, True)
         for k in [0.0, 2.0]:
-            v2.add_stereo(buf, v2.synth_ekick(0.55), tb + k * beat, True)
+            v2.add_stereo(buf, v2.synth_ekick(0.48), tb + k * beat, True)
         for s in [1.0, 3.0]:
-            v2.add_stereo(buf, v2.synth_tick(0.35, 0.15, rng), tb + s * beat, True)
+            v2.add_stereo(buf, v2.synth_tick(0.32, 0.15, rng), tb + s * beat, True)
     save_esp("Racionalitico", "RAC_espera_03_editorial_moderno.wav", v2.apply_reverb(np.vstack([buf, buf]), 0.18, 0.9, 2800.0)[len(buf):])
 
 

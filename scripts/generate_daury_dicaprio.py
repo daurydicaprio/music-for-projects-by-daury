@@ -66,7 +66,7 @@ def apply_reverb(stereo: np.ndarray, wet: float = 0.19, ir_dur: float = 1.15, lp
     mid_n = rng.standard_normal(ir_len) * decay
     side_n = rng.standard_normal(ir_len) * decay * 0.45
     ir = np.column_stack((mid_n + side_n, mid_n - side_n))
-    sos = signal.butter(2, lpf_hz, btype="low", fs=SR, output="sos")
+    sos = signal.butter(2, [180.0, lpf_hz], btype="band", fs=SR, output="sos")
     ir[:, 0] = signal.sosfilt(sos, ir[:, 0])
     ir[:, 1] = signal.sosfilt(sos, ir[:, 1])
     pre = int(0.012 * SR)
@@ -149,8 +149,8 @@ def fingered_bass(note: str, dur: float, vel: float = 0.65) -> np.ndarray:
     t = np.linspace(0, dur, n, endpoint=False)
     f = note_to_hz(note)
     sig = (
-        0.90 * np.sin(2 * np.pi * f * t)
-        + 0.38 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-2.5 * t)
+        0.72 * np.sin(2 * np.pi * f * t)
+        + 0.45 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-2.5 * t)
         + 0.15 * np.sin(2 * np.pi * 3 * f * t) * np.exp(-6.0 * t)
     )
     sos = signal.butter(2, 950.0, btype="low", fs=SR, output="sos")
@@ -170,6 +170,8 @@ def studio_kick(vel: float = 0.72) -> np.ndarray:
     freq = 50.0 + 82.0 * np.exp(-40.0 * t)
     phase = 2 * np.pi * np.cumsum(freq) / SR
     sig = np.sin(phase) * np.exp(-12.0 * t) * np.minimum(1.0, t / 0.002)
+    rel = min(n, int(0.025 * SR))
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel)
     return pan_stereo(sig * vel, 0.0)
 
 
@@ -182,7 +184,10 @@ def tight_snare(vel: float = 0.44, rng=None) -> np.ndarray:
     noise = rng.standard_normal(n) * np.exp(-24.0 * t)
     sos = signal.butter(2, [1200.0, 6500.0], btype="band", fs=SR, output="sos")
     snap = signal.sosfilt(sos, noise)
-    return pan_stereo((0.5 * body + 0.65 * snap) * vel, 0.05)
+    sig = (0.5 * body + 0.65 * snap) * np.minimum(1.0, t / 0.002)
+    rel = min(n, int(0.005 * SR))
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel)
+    return pan_stereo(sig * vel, 0.05)
 
 
 def crisp_hat(vel: float = 0.20, pan: float = -0.22, rng=None) -> np.ndarray:
@@ -191,8 +196,11 @@ def crisp_hat(vel: float = 0.20, pan: float = -0.22, rng=None) -> np.ndarray:
     n = int(SR * dur)
     t = np.linspace(0, dur, n, endpoint=False)
     noise = rng.standard_normal(n) * np.exp(-80.0 * t)
-    sos = signal.butter(2, [5500.0, 12000.0], btype="band", fs=SR, output="sos")
-    return pan_stereo(signal.sosfilt(sos, noise) * vel, pan)
+    sos = signal.butter(2, [5200.0, 11500.0], btype="band", fs=SR, output="sos")
+    sig = signal.sosfilt(sos, noise) * np.minimum(1.0, t / 0.002)
+    rel = min(n, int(0.005 * SR))
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel)
+    return pan_stereo(sig * vel, pan)
 
 
 def warm_bell(note: str, dur: float = 1.2, vel: float = 0.48, pan: float = 0.0) -> np.ndarray:
@@ -212,11 +220,15 @@ def smooth_whoosh(dur: float = 2.0, vel: float = 0.50) -> np.ndarray:
     rng = np.random.default_rng(55)
     n = int(SR * dur)
     t = np.linspace(0, dur, n, endpoint=False)
-    noise = rng.standard_normal(n)
     env = np.sin(np.pi * t / dur) ** 1.5
     sos = signal.butter(2, [350.0, 3200.0], btype="band", fs=SR, output="sos")
-    sig = signal.sosfilt(sos, noise) * env * vel
-    return np.column_stack((sig, np.roll(sig, int(SR * 0.007)) * 0.96))
+    mid = signal.sosfilt(sos, rng.standard_normal(n))
+    side = signal.sosfilt(sos, rng.standard_normal(n))
+    mid -= np.mean(mid)
+    side -= np.mean(side)
+    left = (mid + 0.35 * side) * env * vel
+    right = (mid - 0.35 * side) * env * vel
+    return np.column_stack((left, right))
 
 
 # ==============================================================================
@@ -232,6 +244,19 @@ CHORDS = [
 
 def save_raw(name: str, audio: np.ndarray):
     os.makedirs(RAW_DIR, exist_ok=True)
+    sos = signal.butter(2, 36.0, btype="high", fs=SR, output="sos")
+    if "loop" in name:
+        n = len(audio)
+        tripled = np.vstack((audio, audio, audio))
+        audio = np.column_stack((
+            signal.sosfiltfilt(sos, tripled[:, 0])[n : 2 * n],
+            signal.sosfiltfilt(sos, tripled[:, 1])[n : 2 * n],
+        ))
+    else:
+        audio = np.column_stack((
+            signal.sosfiltfilt(sos, audio[:, 0]),
+            signal.sosfiltfilt(sos, audio[:, 1]),
+        ))
     peak = np.max(np.abs(audio))
     if peak > 0.95:
         audio = audio * (0.92 / peak)
@@ -264,14 +289,14 @@ def build_intro_el_taller():
     for b in range(bars):
         chord, bass = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, rhodes_chord(chord, bar * 0.94, 0.46), t0)
-        add_stereo(buf, fingered_bass(bass, 1.6 * beat, 0.62), t0)
-        add_stereo(buf, fingered_bass(bass, 1.2 * beat, 0.56), t0 + 2.5 * beat)
-        add_stereo(buf, guitar_stab(chord[2:], 0.24, 0.34, 0.32), t0 + 1.5 * beat)
-        add_stereo(buf, guitar_stab(chord[2:], 0.22, 0.30, -0.30), t0 + 3.5 * beat)
+        add_stereo(buf, rhodes_chord(chord, bar * 0.94, 0.72), t0)
+        add_stereo(buf, fingered_bass(bass, 1.6 * beat, 0.34), t0)
+        add_stereo(buf, fingered_bass(bass, 1.2 * beat, 0.31), t0 + 2.5 * beat)
+        add_stereo(buf, guitar_stab(chord[2:], 0.24, 0.46, 0.32), t0 + 1.5 * beat)
+        add_stereo(buf, guitar_stab(chord[2:], 0.22, 0.42, -0.30), t0 + 3.5 * beat)
 
-        add_stereo(buf, studio_kick(0.70), t0)
-        add_stereo(buf, studio_kick(0.62), t0 + 2.5 * beat)
+        add_stereo(buf, studio_kick(0.28), t0)
+        add_stereo(buf, studio_kick(0.24), t0 + 2.5 * beat)
         add_stereo(buf, tight_snare(0.42, rng), t0 + beat)
         add_stereo(buf, tight_snare(0.42, rng), t0 + 3 * beat)
         for s in range(8):
@@ -295,13 +320,13 @@ def build_fondo_taller():
     for b in range(bars):
         chord, bass = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, rhodes_chord(chord, bar * 0.95, 0.38), t0, loop_wrap=True)
-        add_stereo(buf, fingered_bass(bass, bar * 0.85, 0.50), t0, loop_wrap=True)
-        add_stereo(buf, studio_kick(0.48), t0, loop_wrap=True)
-        add_stereo(buf, studio_kick(0.38), t0 + 2.5 * beat, loop_wrap=True)
+        add_stereo(buf, rhodes_chord(chord, bar * 0.95, 0.70), t0, loop_wrap=True)
+        add_stereo(buf, fingered_bass(bass, bar * 0.85, 0.26), t0, loop_wrap=True)
+        add_stereo(buf, studio_kick(0.21), t0, loop_wrap=True)
+        add_stereo(buf, studio_kick(0.17), t0 + 2.5 * beat, loop_wrap=True)
         add_stereo(buf, crisp_hat(0.10, -0.22, rng), t0 + beat, loop_wrap=True)
         add_stereo(buf, crisp_hat(0.10, -0.22, rng), t0 + 3 * beat, loop_wrap=True)
-        add_stereo(buf, guitar_stab(chord[2:], 0.20, 0.20, 0.30), t0 + 1.5 * beat, loop_wrap=True)
+        add_stereo(buf, guitar_stab(chord[2:], 0.20, 0.31, 0.30), t0 + 1.5 * beat, loop_wrap=True)
 
     buf = apply_reverb(buf, wet=0.18, ir_dur=1.1, lpf_hz=3200.0, loop=True)
     save_raw("02-fondo-taller-chill-funk-loop.wav", buf)
@@ -318,9 +343,9 @@ def build_fondo_academia():
     for b in range(bars):
         chord, bass = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, rhodes_chord(chord[:4], bar * 0.98, 0.36), t0, loop_wrap=True)
-        add_stereo(buf, fingered_bass(bass, bar * 0.9, 0.46), t0, loop_wrap=True)
-        add_stereo(buf, warm_bell(chord[3], 1.2, 0.18, 0.25), t0 + 2 * beat, loop_wrap=True)
+        add_stereo(buf, rhodes_chord(chord[:4], bar * 0.98, 0.64), t0, loop_wrap=True)
+        add_stereo(buf, fingered_bass(bass, bar * 0.9, 0.26), t0, loop_wrap=True)
+        add_stereo(buf, warm_bell(chord[3], 1.2, 0.27, 0.25), t0 + 2 * beat, loop_wrap=True)
 
     buf = apply_reverb(buf, wet=0.22, ir_dur=1.3, lpf_hz=3000.0, loop=True)
     save_raw("03-fondo-academia-recursos-loop.wav", buf)
@@ -338,22 +363,22 @@ def build_espera_el_taller():
     for b in range(bars):
         chord, bass = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, rhodes_chord(chord, bar * 0.92, 0.42), t0, loop_wrap=True)
-        add_stereo(buf, fingered_bass(bass, 1.4 * beat, 0.60), t0, loop_wrap=True)
-        add_stereo(buf, fingered_bass(bass, 1.2 * beat, 0.54), t0 + 2.5 * beat, loop_wrap=True)
-        add_stereo(buf, guitar_stab(chord[2:], 0.22, 0.34, 0.32), t0 + 1.5 * beat, loop_wrap=True)
-        add_stereo(buf, guitar_stab(chord[2:], 0.20, 0.28, -0.32), t0 + 3.5 * beat, loop_wrap=True)
+        add_stereo(buf, rhodes_chord(chord, bar * 0.92, 0.62), t0, loop_wrap=True)
+        add_stereo(buf, fingered_bass(bass, 1.4 * beat, 0.38), t0, loop_wrap=True)
+        add_stereo(buf, fingered_bass(bass, 1.2 * beat, 0.34), t0 + 2.5 * beat, loop_wrap=True)
+        add_stereo(buf, guitar_stab(chord[2:], 0.22, 0.42, 0.32), t0 + 1.5 * beat, loop_wrap=True)
+        add_stereo(buf, guitar_stab(chord[2:], 0.20, 0.35, -0.32), t0 + 3.5 * beat, loop_wrap=True)
 
-        add_stereo(buf, studio_kick(0.68), t0, loop_wrap=True)
-        add_stereo(buf, studio_kick(0.58), t0 + 2.5 * beat, loop_wrap=True)
+        add_stereo(buf, studio_kick(0.36), t0, loop_wrap=True)
+        add_stereo(buf, studio_kick(0.30), t0 + 2.5 * beat, loop_wrap=True)
         add_stereo(buf, tight_snare(0.40, rng), t0 + beat, loop_wrap=True)
         add_stereo(buf, tight_snare(0.40, rng), t0 + 3 * beat, loop_wrap=True)
         for s in range(16):
             add_stereo(buf, crisp_hat(0.16 if s % 2 == 0 else 0.08, -0.22, rng), t0 + s * 0.25 * beat, loop_wrap=True)
 
         # Signature warm bell hook
-        add_stereo(buf, warm_bell(chord[4], 0.6, 0.34, -0.2), t0 + 0.5 * beat, loop_wrap=True)
-        add_stereo(buf, warm_bell(chord[3], 0.6, 0.30, 0.2), t0 + 2.5 * beat, loop_wrap=True)
+        add_stereo(buf, warm_bell(chord[4], 0.6, 0.38, -0.2), t0 + 0.5 * beat, loop_wrap=True)
+        add_stereo(buf, warm_bell(chord[3], 0.6, 0.34, 0.2), t0 + 2.5 * beat, loop_wrap=True)
 
     buf = apply_reverb(buf, wet=0.20, ir_dur=1.1, loop=True)
     save_raw("04-espera-el-taller-live-loop.wav", buf)
@@ -371,12 +396,12 @@ def build_espera_lounge():
     for b in range(bars):
         chord, bass = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, rhodes_chord(chord, bar * 0.96, 0.42), t0, loop_wrap=True)
-        add_stereo(buf, fingered_bass(bass, bar * 0.88, 0.54), t0, loop_wrap=True)
-        add_stereo(buf, studio_kick(0.56), t0, loop_wrap=True)
-        add_stereo(buf, studio_kick(0.42), t0 + 2.5 * beat, loop_wrap=True)
-        add_stereo(buf, tight_snare(0.28, rng), t0 + beat, loop_wrap=True)
-        add_stereo(buf, tight_snare(0.28, rng), t0 + 3 * beat, loop_wrap=True)
+        add_stereo(buf, rhodes_chord(chord, bar * 0.96, 0.72), t0, loop_wrap=True)
+        add_stereo(buf, fingered_bass(bass, bar * 0.88, 0.25), t0, loop_wrap=True)
+        add_stereo(buf, studio_kick(0.16), t0, loop_wrap=True)
+        add_stereo(buf, studio_kick(0.13), t0 + 2.5 * beat, loop_wrap=True)
+        add_stereo(buf, tight_snare(0.26, rng), t0 + beat, loop_wrap=True)
+        add_stereo(buf, tight_snare(0.26, rng), t0 + 3 * beat, loop_wrap=True)
         for s in range(8):
             add_stereo(buf, crisp_hat(0.12 if s % 2 == 0 else 0.06, -0.2, rng), t0 + s * 0.5 * beat, loop_wrap=True)
 
@@ -413,12 +438,12 @@ def build_sfx_and_outro():
     for b in range(4):
         chord, bass = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(outro, rhodes_chord(chord, bar * 0.96, 0.44), t0)
-        add_stereo(outro, fingered_bass(bass, bar * 0.90, 0.54), t0)
-        add_stereo(outro, studio_kick(0.55), t0)
-    add_stereo(outro, rhodes_chord(CHORDS[0][0], 3.8, 0.48), 4 * bar)
-    add_stereo(outro, warm_bell("B4", 1.2, 0.45, -0.15), 4 * bar + 0.08)
-    add_stereo(outro, warm_bell("E5", 1.8, 0.50, 0.15), 4 * bar + 0.30)
+        add_stereo(outro, rhodes_chord(chord, bar * 0.96, 0.62), t0)
+        add_stereo(outro, fingered_bass(bass, bar * 0.90, 0.38), t0)
+        add_stereo(outro, studio_kick(0.36), t0)
+    add_stereo(outro, rhodes_chord(CHORDS[0][0], 3.8, 0.65), 4 * bar)
+    add_stereo(outro, warm_bell("B4", 1.2, 0.52, -0.15), 4 * bar + 0.08)
+    add_stereo(outro, warm_bell("E5", 1.8, 0.56, 0.15), 4 * bar + 0.30)
     outro = apply_reverb(outro, wet=0.24, ir_dur=1.4)
     save_raw("09-outro-daury-dicaprio.wav", outro)
 

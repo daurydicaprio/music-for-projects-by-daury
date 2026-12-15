@@ -83,7 +83,7 @@ def apply_tight_studio_room(stereo: np.ndarray, wet: float = 0.11, ir_dur: float
     mid_n = rng.standard_normal(ir_len) * decay
     side_n = rng.standard_normal(ir_len) * decay * 0.42
     ir = np.column_stack((mid_n + side_n, mid_n - side_n))
-    sos = signal.butter(2, lpf_hz, btype="low", fs=SR, output="sos")
+    sos = signal.butter(2, [190.0, lpf_hz], btype="band", fs=SR, output="sos")
     ir[:, 0] = signal.sosfilt(sos, ir[:, 0])
     ir[:, 1] = signal.sosfilt(sos, ir[:, 1])
     pre = int(0.008 * SR)
@@ -153,7 +153,7 @@ def synth_clav_accent(note: str, dur: float = 0.22, vel: float = 0.36, pan: floa
         + 0.42 * np.sin(2 * np.pi * 3 * f * t) * np.exp(-9.0 * t)
         + 0.25 * np.sin(2 * np.pi * 4 * f * t) * np.exp(-14.0 * t)
     )
-    sig = np.tanh(1.5 * sig)
+    sig = np.tanh(1.18 * sig)
     sos = signal.butter(2, [450.0, 4600.0], btype="band", fs=SR, output="sos")
     sig = signal.sosfilt(sos, sig)
     env = np.minimum(1.0, t / 0.002) * np.exp(-8.5 * t)
@@ -167,6 +167,7 @@ def synth_funk_guitar_chop(notes: list[str], dur: float = 0.20, vel: float = 0.4
     rng = rng or np.random.default_rng(71)
     n = int(SR * dur)
     out = np.zeros(n)
+    sos_exc = signal.butter(2, 5500.0, btype="low", fs=SR, output="sos")
     for i, note in enumerate(notes):
         f0 = note_to_hz(note)
         ofs = int(i * 0.007 * SR)
@@ -178,7 +179,7 @@ def synth_funk_guitar_chop(notes: list[str], dur: float = 0.20, vel: float = 0.4
         frac = period - N
         x = np.zeros(rem)
         bl = min(rem, N + 4)
-        x[:bl] = rng.standard_normal(bl)
+        x[:bl] = signal.sosfilt(sos_exc, rng.standard_normal(bl))
         g = 0.962
         a = np.zeros(N + 3)
         a[0] = 1.0
@@ -189,9 +190,10 @@ def synth_funk_guitar_chop(notes: list[str], dur: float = 0.20, vel: float = 0.4
         out[ofs:] += s / max(1, len(notes))
     sos = signal.butter(2, [700.0, 5600.0], btype="band", fs=SR, output="sos")
     out = signal.sosfilt(sos, out)
+    out /= np.max(np.abs(out)) + 1e-9
     t = np.linspace(0, dur, n, endpoint=False)
     env = np.minimum(1.0, t / 0.0018) * np.exp(-10.5 * t)
-    return pan_stereo(out * env * vel * 1.45, pan)
+    return pan_stereo(out * env * vel * 0.45, pan)
 
 
 def synth_guitar_chuck(vel: float = 0.26, pan: float = 0.30, rng=None) -> np.ndarray:
@@ -202,7 +204,11 @@ def synth_guitar_chuck(vel: float = 0.26, pan: float = 0.30, rng=None) -> np.nda
     t = np.linspace(0, dur, n, endpoint=False)
     noise = rng.standard_normal(n) * np.exp(-72.0 * t)
     sos = signal.butter(2, [1300.0, 4800.0], btype="band", fs=SR, output="sos")
-    return pan_stereo(signal.sosfilt(sos, noise) * vel, pan)
+    sig = signal.sosfilt(sos, noise)
+    env = 1.0 - np.exp(-t / 0.002)
+    rel = min(n, int(0.005 * SR))
+    env[-rel:] *= np.linspace(1.0, 0.0, rel)
+    return pan_stereo(sig * env * vel, pan)
 
 
 def synth_funk_bass(note: str, dur: float = 0.24, vel: float = 0.72, pop: bool = False) -> np.ndarray:
@@ -218,7 +224,7 @@ def synth_funk_bass(note: str, dur: float = 0.24, vel: float = 0.72, pop: bool =
         + h3 * np.sin(2 * np.pi * 3 * f * t) * np.exp(-8.5 * t)
         + (0.18 if pop else 0.06) * np.sin(2 * np.pi * 4 * f * t) * np.exp(-14.0 * t)
     )
-    sig = np.tanh(1.3 * sig)
+    sig = np.tanh(1.15 * sig)
     cutoff = 1350.0 if pop else 880.0
     sos = signal.butter(2, cutoff, btype="low", fs=SR, output="sos")
     sig = signal.sosfilt(sos, sig)
@@ -249,23 +255,37 @@ def synth_snare_clap(vel: float = 0.64, rng=None) -> np.ndarray:
     dur = 0.17
     n = int(SR * dur)
     t = np.linspace(0, dur, n, endpoint=False)
-    body = np.sin(2 * np.pi * (210.0 + 70.0 * np.exp(-62.0 * t)) * t) * np.exp(-28.0 * t) * 0.58
+    body = np.sin(2 * np.pi * (210.0 + 70.0 * np.exp(-62.0 * t)) * t) * np.exp(-28.0 * t) * 0.56
     noise = rng.standard_normal(n)
     sos_sn = signal.butter(2, [1400.0, 8000.0], btype="band", fs=SR, output="sos")
-    wires = signal.sosfilt(sos_sn, noise) * np.exp(-22.0 * t) * 0.68
+    wires_raw = signal.sosfilt(sos_sn, noise)
+    wires = (wires_raw / (np.std(wires_raw) * 3.0 + 1e-9)) * np.exp(-22.0 * t) * 0.55
 
-    clap_n = rng.standard_normal(n)
     sos_cl = signal.butter(2, [1200.0, 4200.0], btype="band", fs=SR, output="sos")
-    clap_f = signal.sosfilt(sos_cl, clap_n)
-    clap = np.zeros(n)
-    for ofs_ms, g in [(0, 0.50), (8, 0.65), (16, 0.90)]:
+    clap_fl = signal.sosfilt(sos_cl, rng.standard_normal(n))
+    clap_fr = signal.sosfilt(sos_cl, rng.standard_normal(n))
+    clap_fl /= np.std(clap_fl) * 3.0 + 1e-9
+    clap_fr /= np.std(clap_fr) * 3.0 + 1e-9
+    clap_l = np.zeros(n)
+    clap_r = np.zeros(n)
+    for ofs_ms, g in [(0, 0.48), (8, 0.62), (16, 0.84)]:
         k = int(ofs_ms * SR / 1000.0)
         rem = n - k
         if rem > 0:
             tk = np.arange(rem) / SR
-            clap[k:] += clap_f[:rem] * np.exp(-32.0 * tk) * g
-    mono = (body + wires + clap * 0.70) * vel
-    return np.column_stack((mono * 0.97, np.roll(mono, int(0.001 * SR)) * 0.97))
+            env_c = np.exp(-32.0 * tk) * g
+            clap_l[k:] += clap_fl[:rem] * env_c
+            clap_r[k:] += clap_fr[:rem] * env_c
+
+    atk = 1.0 - np.exp(-t / 0.0012)
+    rel = min(n, int(0.005 * SR))
+    atk[-rel:] *= np.linspace(1.0, 0.0, rel)
+    left = np.tanh(0.95 * (body + wires + clap_l * 0.52)) * vel
+    right = np.tanh(0.95 * (body + wires + clap_r * 0.52)) * vel
+    sos_lp = signal.butter(2, 9000.0, btype="low", fs=SR, output="sos")
+    left = signal.sosfilt(sos_lp, left) * atk
+    right = signal.sosfilt(sos_lp, right) * atk
+    return np.column_stack((left * 0.97, right * 0.97))
 
 
 def synth_closed_hat(vel: float = 0.24, pan: float = -0.18, rng=None) -> np.ndarray:
@@ -274,8 +294,12 @@ def synth_closed_hat(vel: float = 0.24, pan: float = -0.18, rng=None) -> np.ndar
     n = int(SR * dur)
     t = np.linspace(0, dur, n, endpoint=False)
     noise = rng.standard_normal(n) * np.exp(-85.0 * t)
-    sos = signal.butter(2, [6500.0, 14500.0], btype="band", fs=SR, output="sos")
-    return pan_stereo(signal.sosfilt(sos, noise) * vel, pan)
+    sos = signal.butter(2, [5500.0, 12500.0], btype="band", fs=SR, output="sos")
+    sig = signal.sosfilt(sos, noise)
+    env = 1.0 - np.exp(-t / 0.002)
+    rel = min(n, int(0.005 * SR))
+    env[-rel:] *= np.linspace(1.0, 0.0, rel)
+    return pan_stereo(sig * env * vel, pan)
 
 
 def synth_shaker_tamb(vel: float = 0.28, pan: float = -0.22, open_lift: bool = False, rng=None) -> np.ndarray:
@@ -418,9 +442,33 @@ def build_recreation():
                     add_stereo(buf, synth_shaker_tamb(0.11, -0.24, open_lift=False, rng=rng), t_step(t0, s))
 
     buf = apply_tight_studio_room(buf, wet=0.11, ir_dur=0.65, lpf_hz=4800.0)
+
+    # Gentle bus glue + transparent peak control so loudnorm stays linear (TP <= -1.8 dBFS)
+    win = int(0.012 * SR)
+    rms_env = np.sqrt(np.convolve(np.mean(buf ** 2, axis=1), np.ones(win) / win, mode="same") + 1e-12)
+    thresh = 0.25
+    gr = np.where(rms_env > thresh, (thresh / rms_env) ** 0.24, 1.0)
+    buf *= gr[:, None]
+
+    from scipy.ndimage import maximum_filter1d
+    pk_ceil = 0.78
+    pk_env = maximum_filter1d(np.max(np.abs(buf), axis=1), size=int(0.004 * SR) | 1)
+    k_len = int(0.006 * SR) | 1
+    ker = np.hanning(k_len + 2)[1:-1]
+    ker /= np.sum(ker)
+    pk_smooth = np.maximum(pk_env, np.convolve(pk_env, ker, mode="same"))
+    pk_gr = np.where(pk_smooth > pk_ceil, pk_ceil / (pk_smooth + 1e-12), 1.0)
+    pk_gr = np.convolve(pk_gr, ker, mode="same")
+    buf *= pk_gr[:, None]
+
+    sos_hp = signal.butter(2, 36.0, btype="high", fs=SR, output="sos")
+    dbl = np.vstack((buf, buf))
+    dbl[:, 0] = signal.sosfilt(sos_hp, dbl[:, 0])
+    dbl[:, 1] = signal.sosfilt(sos_hp, dbl[:, 1])
+    buf = dbl[len(buf):]
     peak = np.max(np.abs(buf))
-    if peak > 0.95:
-        buf *= 0.92 / peak
+    if peak > 0.90:
+        buf *= 0.88 / peak
 
     os.makedirs(RAW_DIR, exist_ok=True)
     raw_path = os.path.join(RAW_DIR, "recreate.wav")

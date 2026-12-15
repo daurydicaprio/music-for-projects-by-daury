@@ -113,6 +113,24 @@ def parse_project_readme(readme_path: Path) -> dict:
     return info
 
 
+def get_git_ignored(paths: list[Path]) -> set[Path]:
+    """Returns subset of paths that are ignored by git (.gitignore)."""
+    if not paths:
+        return set()
+    rel_list = [str(p.relative_to(ROOT)) for p in paths]
+    try:
+        res = subprocess.run(
+            ["git", "check-ignore", "--stdin"],
+            cwd=str(ROOT),
+            input="\n".join(rel_list) + "\n",
+            capture_output=True,
+            text=True,
+        )
+        return {(ROOT / line.strip()).resolve() for line in res.stdout.splitlines() if line.strip()}
+    except Exception:
+        return set()
+
+
 def build_catalog() -> dict:
     projects = []
     total_files = 0
@@ -120,6 +138,15 @@ def build_catalog() -> dict:
 
     if not PROJECTS_DIR.is_dir():
         raise FileNotFoundError(f"No se encontró la carpeta {PROJECTS_DIR}")
+
+    all_candidates = [
+        fp
+        for entry in PROJECTS_DIR.iterdir()
+        if entry.is_dir() and not entry.name.startswith(".")
+        for fp in entry.iterdir()
+        if fp.is_file() and fp.suffix.lower() in AUDIO_EXTENSIONS
+    ]
+    ignored = get_git_ignored(all_candidates)
 
     for entry in sorted(PROJECTS_DIR.iterdir(), key=lambda p: p.name.lower()):
         if not entry.is_dir() or entry.name.startswith("."):
@@ -130,6 +157,8 @@ def build_catalog() -> dict:
 
         for file_path in sorted(entry.iterdir(), key=lambda p: p.name.lower()):
             if file_path.is_file() and file_path.suffix.lower() in AUDIO_EXTENSIONS:
+                if file_path.resolve() in ignored:
+                    continue
                 stat = file_path.stat()
                 dur_s = read_wav_duration(file_path)
                 total_files += 1
@@ -181,12 +210,14 @@ def update_readme_stats(catalog: dict) -> None:
     if not readme_path.is_file():
         return
 
-    # Total tracked/project working size (excluding .git and .venv)
-    work_bytes = sum(
-        p.stat().st_size
+    # Total tracked/project working size (excluding .git, .venv and git-ignored local files)
+    all_files = [
+        p
         for p in ROOT.rglob("*")
         if p.is_file() and ".git" not in p.parts and ".venv" not in p.parts
-    )
+    ]
+    ignored_all = get_git_ignored(all_files)
+    work_bytes = sum(p.stat().st_size for p in all_files if p.resolve() not in ignored_all)
     limit_gb = 1024 * 1024 * 1024
     pct = (work_bytes / limit_gb) * 100.0
 

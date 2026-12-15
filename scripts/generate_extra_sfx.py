@@ -26,9 +26,13 @@ RAW_SFX = os.path.join(BASE, "raw_sfx")
 
 def save_sfx(name: str, audio: np.ndarray):
     os.makedirs(RAW_SFX, exist_ok=True)
+    audio = v2.soft_headroom(audio, knee=0.76, is_loop=False)
+    fo = min(len(audio) // 8, int(0.03 * SR))
+    if fo > 0:
+        audio[-fo:] *= (0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo)))[:, None]
     peak = np.max(np.abs(audio))
-    if peak > 0.92:
-        audio = audio * (0.88 / peak)
+    if peak > 0.88:
+        audio = audio * (0.85 / peak)
     wavfile.write(os.path.join(RAW_SFX, name), SR, audio.astype(np.float32))
 
 
@@ -83,11 +87,14 @@ def build_extra_sfx():
     # 5. camera-shutter-foto.wav (0.4s)
     print("Building camera-shutter-foto.wav...")
     buf = np.zeros((int(0.4 * SR), 2))
-    for off, fc, amp in [(0.02, 2200.0, 0.75), (0.085, 3400.0, 0.60)]:
+    for off, fc, amp in [(0.02, 2200.0, 0.72), (0.085, 3400.0, 0.58)]:
         nn = int(0.045 * SR)
         tt = np.arange(nn, dtype=np.float64) / SR
-        cl = signal.sosfilt(signal.butter(2, [fc * 0.5 / (0.5 * SR), min(12000.0, fc * 2.0) / (0.5 * SR)], btype="bandpass", output="sos"), rng.standard_normal(nn))
-        cl *= np.exp(-95.0 * tt) * amp
+        cl = signal.sosfilt(signal.butter(2, [fc * 0.5 / (0.5 * SR), min(10500.0, fc * 2.0) / (0.5 * SR)], btype="bandpass", output="sos"), rng.standard_normal(nn))
+        atk = int(0.0015 * SR)
+        env = np.exp(-95.0 * tt) * amp
+        env[:atk] *= np.linspace(0.0, 1.0, atk)
+        cl *= env
         v2.add_stereo(buf, v2.pan_stereo(cl, 0.0), off)
     save_sfx("camera-shutter-foto.wav", v2.apply_reverb(buf, 0.10, 0.3))
 
@@ -99,23 +106,33 @@ def build_extra_sfx():
         nn = int(0.032 * SR)
         tt = np.arange(nn, dtype=np.float64) / SR
         fc = 1800.0 + rng.uniform(-350.0, 450.0)
-        key = signal.sosfilt(signal.butter(2, [fc * 0.6 / (0.5 * SR), (fc * 1.8) / (0.5 * SR)], btype="bandpass", output="sos"), rng.standard_normal(nn))
-        key *= np.exp(-110.0 * tt) * rng.uniform(0.45, 0.80)
+        key = signal.sosfilt(signal.butter(2, [fc * 0.6 / (0.5 * SR), min(9500.0, fc * 1.8) / (0.5 * SR)], btype="bandpass", output="sos"), rng.standard_normal(nn))
+        atk = int(0.0015 * SR)
+        env = np.exp(-110.0 * tt) * rng.uniform(0.45, 0.78)
+        env[:atk] *= np.linspace(0.0, 1.0, atk)
+        key *= env
         v2.add_stereo(buf, v2.pan_stereo(key, rng.uniform(-0.15, 0.15)), t_cur)
         t_cur += rng.uniform(0.065, 0.105)
     save_sfx("teclado-rafaga-texto.wav", v2.apply_reverb(buf, 0.12, 0.35))
 
-    # 7. glitch-digital-corte.wav (0.75s)
+    # 7. glitch-digital-corte.wav (0.75s) - band-limited crisp digital glitch without ultrasonic aliasing
     print("Building glitch-digital-corte.wav...")
     buf = np.zeros((int(0.75 * SR), 2))
+    sos_gl = signal.butter(2, [650.0 / (0.5 * SR), 9800.0 / (0.5 * SR)], btype="bandpass", output="sos")
     for i in range(7):
         off = 0.02 + i * 0.075
         nn = int(0.055 * SR)
         tt = np.arange(nn, dtype=np.float64) / SR
-        hz = rng.choice([320.0, 640.0, 1280.0, 2400.0])
-        gl = (np.sign(np.sin(2 * math.pi * hz * tt)) * 0.22 + rng.standard_normal(nn) * 0.18) * np.hanning(nn)
-        v2.add_stereo(buf, v2.pan_stereo(gl, rng.uniform(-0.6, 0.6)), off)
-    save_sfx("glitch-digital-corte.wav", v2.apply_reverb(buf, 0.16, 0.5))
+        hz = rng.choice([320.0, 640.0, 1280.0, 2200.0])
+        sq = np.zeros(nn)
+        for k in range(1, 12, 2):
+            if hz * k < 9200.0:
+                sq += (1.0 / k) * np.sin(2 * math.pi * hz * k * tt)
+        sq *= 0.28
+        nz = signal.sosfilt(sos_gl, rng.standard_normal(nn)) * 0.22
+        gl = (sq + nz) * np.hanning(nn)
+        v2.add_stereo(buf, v2.pan_stereo(gl, rng.uniform(-0.45, 0.45)), off)
+    save_sfx("glitch-digital-corte.wav", v2.apply_reverb(buf, 0.16, 0.5, 4200.0))
 
     # 8. logro-desbloqueado-brillo.wav (2.2s)
     print("Building logro-desbloqueado-brillo.wav...")

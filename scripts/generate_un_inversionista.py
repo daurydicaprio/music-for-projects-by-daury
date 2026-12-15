@@ -67,7 +67,7 @@ def apply_reverb(stereo: np.ndarray, wet: float = 0.22, ir_dur: float = 1.25, lp
     mid_n = rng.standard_normal(ir_len) * decay
     side_n = rng.standard_normal(ir_len) * decay * 0.45
     ir = np.column_stack((mid_n + side_n, mid_n - side_n))
-    sos = signal.butter(2, lpf_hz, btype="low", fs=SR, output="sos")
+    sos = signal.butter(2, [180.0, lpf_hz], btype="band", fs=SR, output="sos")
     ir[:, 0] = signal.sosfilt(sos, ir[:, 0])
     ir[:, 1] = signal.sosfilt(sos, ir[:, 1])
     pre = int(0.012 * SR)
@@ -103,7 +103,7 @@ def synth_tenor_sax(note: str, dur: float, vel: float = 0.55, pan: float = 0.12,
     phase = 2 * np.pi * np.cumsum(inst_freq) / SR
 
     # Asymmetric reed waveform via waveshaping + odd/even partials
-    raw_reed = np.tanh(2.1 * np.sin(phase) + 0.55 * np.sin(2 * phase) + 0.25 * np.sin(3 * phase))
+    raw_reed = np.tanh(1.55 * np.sin(phase) + 0.55 * np.sin(2 * phase) + 0.25 * np.sin(3 * phase))
     # Formant-like warm low-pass + mid presence
     sos_lp = signal.butter(2, min(f0 * 4.2, 2600.0), btype="low", fs=SR, output="sos")
     body = signal.sosfilt(sos_lp, raw_reed)
@@ -135,7 +135,7 @@ def synth_nylon_guitar(note: str, dur: float = 1.4, vel: float = 0.45, pan: floa
     burst_len = min(n, N + 4)
     burst = rng.standard_normal(burst_len)
     sos_ex = signal.butter(2, 2400.0, btype="low", fs=SR, output="sos")
-    x[:burst_len] = signal.sosfilt(sos_ex, burst) * 0.85
+    x[:burst_len] = np.tanh(signal.sosfilt(sos_ex, burst)) * 0.78
 
     # Feedback filter: y[n] = x[n] + g * ((1-frac)*0.5*(y[n-N]+y[n-N-1]) + frac*0.5*(y[n-N-1]+y[n-N-2]))
     g = 0.992 if f0 < 220 else 0.989
@@ -148,6 +148,8 @@ def synth_nylon_guitar(note: str, dur: float = 1.4, vel: float = 0.45, pan: floa
     sig = signal.lfilter([1.0], a, x)
     sos_body = signal.butter(2, 3200.0, btype="low", fs=SR, output="sos")
     sig = signal.sosfilt(sos_body, sig)
+    att = min(n, int(SR * 0.004))
+    sig[:att] *= np.linspace(0, 1, att)
     rel = min(n, int(SR * 0.06))
     sig[-rel:] *= np.linspace(1, 0, rel)
     return pan_stereo(sig * vel, pan)
@@ -193,7 +195,7 @@ def synth_brass_swell(notes: list[str], dur: float, vel: float = 0.32, fi: float
     for i, note in enumerate(notes):
         f = note_to_hz(note)
         s = (
-            np.tanh(1.6 * np.sin(2 * np.pi * f * t))
+            np.tanh(1.30 * np.sin(2 * np.pi * f * t))
             + 0.35 * np.sin(2 * np.pi * 2 * f * t)
         )
         pan = -0.3 + 0.6 * (i / max(1, len(notes) - 1))
@@ -217,6 +219,8 @@ def synth_warm_kick(vel: float = 0.62) -> np.ndarray:
     freq = 46.0 + 65.0 * np.exp(-34.0 * t)
     phase = 2 * np.pi * np.cumsum(freq) / SR
     sig = np.sin(phase) * np.exp(-10.5 * t) * np.minimum(1.0, t / 0.004)
+    rel = min(n, max(1, int(SR * 0.025)))
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel)
     return pan_stereo(sig * vel, 0.0)
 
 
@@ -237,7 +241,12 @@ def synth_ride_tick(vel: float = 0.14, pan: float = -0.25, rng=None) -> np.ndarr
     t = np.linspace(0, dur, n, endpoint=False)
     noise = rng.standard_normal(n) * np.exp(-38.0 * t)
     sos = signal.butter(2, [4800.0, 10500.0], btype="band", fs=SR, output="sos")
-    return pan_stereo(signal.sosfilt(sos, noise) * vel, pan)
+    sig = signal.sosfilt(sos, noise)
+    att = min(n, max(1, int(SR * 0.002)))
+    rel = min(n, max(1, int(SR * 0.006)))
+    sig[:att] *= np.linspace(0.0, 1.0, att)
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel)
+    return pan_stereo(sig * vel, pan)
 
 
 # ==============================================================================
@@ -253,9 +262,40 @@ CHORDS = [
 
 def save_raw(name: str, audio: np.ndarray):
     os.makedirs(RAW_DIR, exist_ok=True)
+    sos_hp = signal.butter(2, 36.0, btype="high", fs=SR, output="sos")
+    if "loop" in name:
+        n = len(audio)
+        doubled = np.vstack((audio, audio))
+        audio = np.column_stack((
+            signal.sosfilt(sos_hp, doubled[:, 0])[n:],
+            signal.sosfilt(sos_hp, doubled[:, 1])[n:],
+        ))
+    else:
+        audio = np.column_stack((
+            signal.sosfilt(sos_hp, audio[:, 0]),
+            signal.sosfilt(sos_hp, audio[:, 1]),
+        ))
+
     peak = np.max(np.abs(audio))
-    if peak > 0.95:
-        audio = audio * (0.92 / peak)
+    rms = np.sqrt(np.mean(audio ** 2)) + 1e-12
+    if peak > 0:
+        x = audio / peak
+        abs_x = np.abs(x)
+        if peak > 4.5 * rms:
+            thresh = 0.50
+            span = 0.30
+            peak_soft = np.where(
+                abs_x > thresh,
+                np.sign(x) * (thresh + span * np.tanh((abs_x - thresh) / span)),
+                x,
+            )
+        else:
+            peak_soft = np.where(
+                abs_x > 0.75,
+                np.sign(x) * (0.75 + 0.25 * np.tanh((abs_x - 0.75) / 0.25)),
+                x,
+            )
+        audio = peak_soft * min(peak, 0.92)
     wavfile.write(os.path.join(RAW_DIR, name), SR, audio.astype(np.float32))
 
 
@@ -288,10 +328,10 @@ def build_intro():
         t0 = b * bar
         add_stereo(buf, synth_nylon_chord(chord, bar * 0.95, 0.40, 0.03, -0.24, rng), t0)
         add_stereo(buf, synth_brass_swell(chord[:3], bar * 1.02, 0.22, fi=0.3, fo=0.5), t0)
-        add_stereo(buf, synth_upright_bass(bass, 1.8 * beat, 0.62), t0)
-        add_stereo(buf, synth_upright_bass(bass, 1.5 * beat, 0.54), t0 + 2.0 * beat)
-        add_stereo(buf, synth_warm_kick(0.62), t0)
-        add_stereo(buf, synth_warm_kick(0.50), t0 + 2.5 * beat)
+        add_stereo(buf, synth_upright_bass(bass, 1.8 * beat, 0.54), t0)
+        add_stereo(buf, synth_upright_bass(bass, 1.5 * beat, 0.48), t0 + 2.0 * beat)
+        add_stereo(buf, synth_warm_kick(0.52), t0)
+        add_stereo(buf, synth_warm_kick(0.42), t0 + 2.5 * beat)
         add_stereo(buf, synth_brush_swish(0.24, 0.20, rng), t0 + beat)
         add_stereo(buf, synth_brush_swish(0.24, 0.20, rng), t0 + 3 * beat)
         for s in range(4):
@@ -317,15 +357,17 @@ def build_fondo_analisis_saxo():
     for b in range(bars):
         chord, bass, sax_note = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, synth_nylon_chord(chord[:4], bar * 0.96, 0.32, 0.035, -0.25, rng), t0, loop_wrap=True)
-        add_stereo(buf, synth_upright_bass(bass, bar * 0.85, 0.52), t0, loop_wrap=True)
-        add_stereo(buf, synth_warm_kick(0.42), t0, loop_wrap=True)
+        add_stereo(buf, synth_nylon_chord(chord[:4], 2.2 * beat, 0.36, 0.035, -0.25, rng), t0 + 0.012, loop_wrap=True)
+        add_stereo(buf, synth_nylon_chord(chord[:4], 1.6 * beat, 0.32, 0.035, -0.22, rng), t0 + 2.5 * beat, loop_wrap=True)
+        add_stereo(buf, synth_upright_bass(bass, 1.8 * beat, 0.30), t0, loop_wrap=True)
+        add_stereo(buf, synth_upright_bass(bass, 1.4 * beat, 0.24), t0 + 2.0 * beat, loop_wrap=True)
+        add_stereo(buf, synth_warm_kick(0.24), t0, loop_wrap=True)
         add_stereo(buf, synth_brush_swish(0.14, 0.22, rng), t0 + 2 * beat, loop_wrap=True)
         add_stereo(buf, synth_ride_tick(0.09, -0.26, rng), t0 + beat, loop_wrap=True)
         add_stereo(buf, synth_ride_tick(0.09, -0.26, rng), t0 + 3 * beat, loop_wrap=True)
         # Discreet warm sax breath every 4 bars so speech stays crystal clear
         if b % 4 == 1:
-            add_stereo(buf, synth_tenor_sax(sax_note, 1.6 * beat, 0.28, 0.18, rng), t0 + 2.0 * beat, loop_wrap=True)
+            add_stereo(buf, synth_tenor_sax(sax_note, 1.6 * beat, 0.38, 0.18, rng), t0 + 2.0 * beat, loop_wrap=True)
 
     buf = apply_reverb(buf, wet=0.22, ir_dur=1.3, lpf_hz=3000.0, loop=True)
     save_raw("02-fondo-analisis-saxo-loop.wav", buf)
@@ -343,10 +385,10 @@ def build_fondo_estrategia():
     for b in range(bars):
         chord, bass, _ = CHORDS[b % 4]
         t0 = b * bar
-        add_stereo(buf, synth_brass_swell(chord[:3], bar * 1.04, 0.18, fi=0.4, fo=0.6), t0, loop_wrap=True)
-        add_stereo(buf, synth_upright_bass(bass, bar * 0.88, 0.50), t0, loop_wrap=True)
+        add_stereo(buf, synth_brass_swell(chord[:3], bar * 1.04, 0.22, fi=0.4, fo=0.6), t0, loop_wrap=True)
+        add_stereo(buf, synth_upright_bass(bass, bar * 0.88, 0.40), t0, loop_wrap=True)
         for i, n_name in enumerate(chord[:4]):
-            add_stereo(buf, synth_nylon_guitar(n_name, 1.2 * beat, 0.26, -0.25 + 0.15 * i, rng), t0 + i * beat, loop_wrap=True)
+            add_stereo(buf, synth_nylon_guitar(n_name, 1.2 * beat, 0.30, -0.25 + 0.15 * i, rng), t0 + i * beat, loop_wrap=True)
 
     buf = apply_reverb(buf, wet=0.24, ir_dur=1.4, lpf_hz=2900.0, loop=True)
     save_raw("03-fondo-estrategia-lounge-loop.wav", buf)
@@ -391,14 +433,20 @@ def build_sfx_and_outro():
     add_stereo(tr, synth_brush_swish(0.28, -0.2, rng), 0.10)
     add_stereo(tr, synth_nylon_chord(["D3", "F3", "A3", "E4"], 1.7, 0.42, 0.04, -0.18, rng), 0.15)
     add_stereo(tr, synth_tenor_sax("A4", 0.9, 0.45, 0.20, rng), 0.35)
-    save_raw("05-transicion-portafolio.wav", apply_reverb(tr, wet=0.24, ir_dur=1.0))
+    tr_rev = apply_reverb(tr, wet=0.24, ir_dur=1.0)
+    fo_tr = min(len(tr_rev), int(SR * 0.15))
+    tr_rev[-fo_tr:] *= np.cos(np.linspace(0, np.pi / 2, fo_tr))[:, None]
+    save_raw("05-transicion-portafolio.wav", tr_rev)
 
     # 06 Alerta oportunidad
     al = np.zeros((int(SR * 1.3), 2))
     add_stereo(al, synth_nylon_guitar("A4", 0.7, 0.48, -0.2, rng), 0.02)
     add_stereo(al, synth_nylon_guitar("D5", 0.9, 0.52, 0.2, rng), 0.12)
     add_stereo(al, synth_tenor_sax("F5", 0.75, 0.46, 0.05, rng), 0.22)
-    save_raw("06-alerta-oportunidad.wav", apply_reverb(al, wet=0.20, ir_dur=0.8))
+    al_rev = apply_reverb(al, wet=0.20, ir_dur=0.8)
+    fo_al = min(len(al_rev), int(SR * 0.15))
+    al_rev[-fo_al:] *= np.cos(np.linspace(0, np.pi / 2, fo_al))[:, None]
+    save_raw("06-alerta-oportunidad.wav", al_rev)
 
     # 07 Outro Un Inversionista
     bpm = 96.0
@@ -415,7 +463,10 @@ def build_sfx_and_outro():
     add_stereo(outro, synth_nylon_chord(CHORDS[0][0], 2.4, 0.44, 0.03, -0.2, rng), 4 * bar)
     add_stereo(outro, synth_tenor_sax("A4", 0.8, 0.48, 0.15, rng), 4 * bar + 0.1)
     add_stereo(outro, synth_tenor_sax("D5", 1.8, 0.54, 0.15, rng), 4 * bar + 0.55)
-    save_raw("07-outro-un-inversionista.wav", apply_reverb(outro, wet=0.25, ir_dur=1.4))
+    outro = apply_reverb(outro, wet=0.25, ir_dur=1.4)
+    fo = min(len(outro), int(SR * 1.2))
+    outro[-fo:] *= np.cos(np.linspace(0, np.pi / 2, fo))[:, None]
+    save_raw("07-outro-un-inversionista.wav", outro)
 
 
 def master_and_verify_all():

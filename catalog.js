@@ -1,8 +1,8 @@
 window.SOUND_CATALOG = {
-  "generatedAt": "2026-12-15T13:02:13.262397+00:00",
-  "totalTracks": 92,
-  "totalSizeBytes": 598106445,
-  "totalSizeFormatted": "570.4 MB",
+  "generatedAt": "2026-12-15T20:17:04.827039+00:00",
+  "totalTracks": 93,
+  "totalSizeBytes": 660038101,
+  "totalSizeFormatted": "629.5 MB",
   "projects": [
     {
       "id": "01-daury-dicaprio",
@@ -1199,7 +1199,7 @@ window.SOUND_CATALOG = {
         "Bolsillo rítmico original: *French-Touch / Nu-Disco Offbeat* — bombo *four-on-the-floor* (1, 2, 3, 4) + caja/clap seca en 2 y 4 con bombeo *sidechain*, y golpes principales de piano eléctrico, piano de estudio, guitarra funk Stratocaster y *open disco hi-hat* (psshh!) en los contratiempos 1&, 2&, 3&, 4&."
       ],
       "color": "#64748b",
-      "count": 10,
+      "count": 11,
       "tracks": [
         {
           "name": "01_funk_organo_107bpm",
@@ -1317,6 +1317,19 @@ window.SOUND_CATALOG = {
           "durationFormatted": "0:36",
           "sizeBytes": 10322022,
           "sizeFormatted": "9.8 MB"
+        },
+        {
+          "name": "music-original-desde-cero",
+          "filename": "music-original-desde-cero.wav",
+          "ext": "wav",
+          "path": "projects/09-inspiracion-y-referencias/music-original-desde-cero.wav",
+          "note": "Nueva interpretación instrumental generada 100% desde cero en Python (`scripts/music_original_desde_cero.py`) a partir de una partitura de 4 compases (`107.143 BPM`, 368 notas)",
+          "category": "referencia",
+          "isLoop": false,
+          "durationSec": 215.04,
+          "durationFormatted": "3:35",
+          "sizeBytes": 61931656,
+          "sizeFormatted": "59.1 MB"
         },
         {
           "name": "musica",

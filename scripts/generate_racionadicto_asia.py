@@ -21,9 +21,11 @@ RAW_ASIA = os.path.join(BASE, "raw_asia")
 
 def save_asia(name: str, audio: np.ndarray):
     os.makedirs(RAW_ASIA, exist_ok=True)
+    is_loop = "loop" in name
+    audio = v2.soft_headroom(audio, knee=0.78, is_loop=is_loop)
     peak = np.max(np.abs(audio))
-    if peak > 0.92:
-        audio = audio * (0.88 / peak)
+    if peak > 0.90:
+        audio = audio * (0.86 / peak)
     wavfile.write(os.path.join(RAW_ASIA, name), SR, audio.astype(np.float32))
 
 
@@ -96,22 +98,29 @@ def synth_temple_bell(note: str = "D3", dur: float = 3.5, vel: float = 0.65) -> 
     atk = int(0.015 * SR)
     env = np.ones(n)
     env[:atk] = np.linspace(0, 1, atk)
-    # Bronze bell inharmonic partials with slow warm beating
+    # Bronze bell inharmonic partials with natural acoustic beating in Mid + gentle positive-phase Side shimmer
     partials = [
-        (0.50, 0.55, 0.45, 0.6),
+        (0.50, 0.45, 0.48, 0.6),
         (1.00, 1.00, 0.65, 1.1),
-        (1.48, 0.45, 1.10, 1.5),
-        (2.02, 0.35, 1.60, 0.9),
-        (2.85, 0.18, 2.50, 1.8),
-        (3.90, 0.08, 4.00, 2.2),
+        (1.48, 0.48, 1.10, 1.5),
+        (2.02, 0.36, 1.60, 0.9),
+        (2.85, 0.20, 2.50, 1.8),
+        (3.90, 0.10, 4.00, 2.2),
     ]
-    sig_l = np.zeros(n)
-    sig_r = np.zeros(n)
-    for ratio, amp, dec, beat_hz in partials:
+    mid = np.zeros(n)
+    side = np.zeros(n)
+    for idx, (ratio, amp, dec, beat_hz) in enumerate(partials):
         f = f0 * ratio
-        sig_l += amp * np.sin(2 * math.pi * f * t) * np.exp(-dec * t)
-        sig_r += amp * np.sin(2 * math.pi * (f + beat_hz) * t + 0.3) * np.exp(-dec * t)
-    st = np.column_stack([sig_l, sig_r]) * env[:, None] * vel * 0.34
+        decay_env = np.exp(-dec * t)
+        # Natural amplitude beating inside the bell body (phase-coherent in mono & stereo)
+        base = np.sin(2 * math.pi * f * t)
+        beat_tone = np.sin(2 * math.pi * (f + beat_hz) * t + 0.25)
+        mid += amp * (0.78 * base + 0.22 * beat_tone) * decay_env
+        # Gentle stereo shimmer only on upper partials (ratio >= 1.48) so low end stays rock-solid in phase
+        if ratio >= 1.48:
+            sign = 1.0 if idx % 2 == 0 else -1.0
+            side += sign * amp * 0.24 * beat_tone * decay_env
+    st = np.column_stack([mid + side, mid - side]) * env[:, None] * vel * 0.34
     fo = int(0.8 * SR)
     st[-fo:] *= (0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo)))[:, None]
     return st

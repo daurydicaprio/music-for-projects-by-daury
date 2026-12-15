@@ -71,19 +71,19 @@ def apply_reverb(stereo: np.ndarray, wet: float = 0.20, ir_dur: float = 1.1, lpf
     ir_len = int(ir_dur * SR)
     t = np.arange(ir_len, dtype=np.float64) / SR
     decay = np.exp(-4.5 * t / ir_dur)
-    sos_lp = signal.butter(2, lpf_hz / (0.5 * SR), btype="low", output="sos")
+    rng = np.random.default_rng(301)
+    mid_n = rng.standard_normal(ir_len) * decay
+    side_n = rng.standard_normal(ir_len) * decay * 0.42
+    ir = np.column_stack([mid_n + side_n, mid_n - side_n])
+    ir[: int(0.012 * SR), :] = 0.0
+    sos_bp = signal.butter(2, [180.0 / (0.5 * SR), min(lpf_hz, 0.45 * SR) / (0.5 * SR)], btype="bandpass", output="sos")
+    for ch in range(2):
+        ir[:, ch] = signal.sosfilt(sos_bp, ir[:, ch])
+        ir[:, ch] /= np.sqrt(np.sum(ir[:, ch] ** 2)) + 1e-12
+        ir[:, ch] *= 0.46
 
-    def make_ir(seed: int) -> np.ndarray:
-        r = np.random.default_rng(seed)
-        ir = r.standard_normal(ir_len) * decay
-        ir[: int(0.014 * SR)] = 0.0
-        ir = signal.sosfilt(sos_lp, ir)
-        ir /= np.sqrt(np.sum(ir * ir)) + 1e-12
-        return ir * 0.42
-
-    mono_in = 0.5 * (stereo[:, 0] + stereo[:, 1])
-    rev_l = signal.oaconvolve(mono_in, make_ir(301), mode="full")[:n]
-    rev_r = signal.oaconvolve(mono_in, make_ir(302), mode="full")[:n]
+    rev_l = signal.oaconvolve(stereo[:, 0], ir[:, 0], mode="full")[:n]
+    rev_r = signal.oaconvolve(stereo[:, 1], ir[:, 1], mode="full")[:n]
     out = stereo.copy()
     out[:, 0] = (1.0 - wet * 0.30) * stereo[:, 0] + wet * rev_l
     out[:, 1] = (1.0 - wet * 0.30) * stereo[:, 1] + wet * rev_r
@@ -92,10 +92,27 @@ def apply_reverb(stereo: np.ndarray, wet: float = 0.20, ir_dur: float = 1.1, lpf
 
 def save_raw(folder: str, name: str, audio: np.ndarray):
     os.makedirs(os.path.join(RAW_PACKS, folder), exist_ok=True)
-    peak = np.max(np.abs(audio))
-    if peak > 0.92:
-        audio = audio * (0.88 / peak)
-    wavfile.write(os.path.join(RAW_PACKS, folder, name), SR, audio.astype(np.float32))
+    x = audio.copy()
+    x -= np.mean(x, axis=0, keepdims=True)
+    sos_hp = signal.butter(2, 30.0 / (0.5 * SR), btype="high", output="sos")
+    if len(x) > SR:
+        pad = int(0.5 * SR)
+        wrapped = np.vstack([x[-pad:], x])
+        x[:, 0] = signal.sosfilt(sos_hp, wrapped[:, 0])[pad:]
+        x[:, 1] = signal.sosfilt(sos_hp, wrapped[:, 1])[pad:]
+    else:
+        x[:, 0] = signal.sosfilt(sos_hp, x[:, 0])
+        x[:, 1] = signal.sosfilt(sos_hp, x[:, 1])
+    peak = np.max(np.abs(x))
+    if peak > 0.88:
+        x = x * (0.86 / peak)
+    # Transparent soft-knee headroom above 0.74 so loudnorm never hits dynamic limiter
+    abs_x = np.abs(x)
+    over = abs_x > 0.74
+    if np.any(over):
+        excess = (abs_x[over] - 0.74) / 0.26
+        x[over] = np.sign(x[over]) * (0.74 + 0.26 * np.tanh(excess))
+    wavfile.write(os.path.join(RAW_PACKS, folder, name), SR, x.astype(np.float32))
 
 
 # --- Shared Instruments ---
@@ -267,9 +284,15 @@ def synth_kick(vel: float = 0.85, punch: float = 1.0) -> np.ndarray:
     n = int(0.26 * SR)
     t = np.arange(n, dtype=np.float64) / SR
     freq = 48.0 + 95.0 * punch * np.exp(-42.0 * t)
-    sig = np.sin(2 * math.pi * np.cumsum(freq) / SR) * np.exp(-11.5 * t)
-    sig += np.sin(2 * math.pi * 1700.0 * t) * np.exp(-100.0 * t) * 0.14 * punch
-    return pan_stereo(sig * vel * 0.65, 0.0)
+    phase = 2 * math.pi * (np.cumsum(freq) - freq[0]) / SR
+    sig = np.sin(phase) * np.exp(-11.5 * t)
+    sig += np.sin(2 * math.pi * 1700.0 * t) * np.exp(-100.0 * t) * 0.11 * punch
+    env = np.ones(n)
+    atk = int(0.002 * SR)
+    env[:atk] = np.linspace(0.0, 1.0, atk)
+    fo = int(0.025 * SR)
+    env[-fo:] *= 0.5 * (1.0 + np.cos(math.pi * np.arange(fo) / fo))
+    return pan_stereo(sig * env * vel * 0.60, 0.0)
 
 
 def synth_snare(vel: float = 0.65, rng=None) -> np.ndarray:
@@ -280,7 +303,12 @@ def synth_snare(vel: float = 0.65, rng=None) -> np.ndarray:
     tone = np.sin(2 * math.pi * 205.0 * t) * np.exp(-26.0 * t) * 0.45
     sos = signal.butter(2, [1000.0 / (0.5 * SR), 5600.0 / (0.5 * SR)], btype="bandpass", output="sos")
     sn = signal.sosfilt(sos, rng.standard_normal(n)) * np.exp(-20.0 * t)
-    return pan_stereo((tone + 0.9 * sn) * vel * 0.42, -0.04)
+    env = np.ones(n)
+    atk = int(0.0018 * SR)
+    env[:atk] = np.linspace(0.0, 1.0, atk)
+    fo = int(0.015 * SR)
+    env[-fo:] *= np.linspace(1.0, 0.0, fo)
+    return pan_stereo((tone + 0.9 * sn) * env * vel * 0.42, -0.04)
 
 
 def synth_hat(vel: float = 0.35, open_h: bool = False, rng=None) -> np.ndarray:
@@ -288,9 +316,14 @@ def synth_hat(vel: float = 0.35, open_h: bool = False, rng=None) -> np.ndarray:
         rng = np.random.default_rng(2)
     n = int((0.20 if open_h else 0.06) * SR)
     t = np.arange(n, dtype=np.float64) / SR
-    sos = signal.butter(2, 6500.0 / (0.5 * SR), btype="high", output="sos")
+    sos = signal.butter(2, [5200.0 / (0.5 * SR), 12200.0 / (0.5 * SR)], btype="bandpass", output="sos")
     hh = signal.sosfilt(sos, rng.standard_normal(n))
-    return pan_stereo(hh * np.exp(-(15.0 if open_h else 60.0) * t) * vel * 0.24, 0.24)
+    env = np.exp(-(15.0 if open_h else 60.0) * t)
+    atk = int(0.002 * SR)
+    env[:atk] *= 0.5 * (1.0 - np.cos(math.pi * np.arange(atk) / atk))
+    fo = int(0.005 * SR)
+    env[-fo:] *= np.linspace(1.0, 0.0, fo)
+    return pan_stereo(hh * env * vel * 0.24, 0.24)
 
 
 def synth_chime(note: str, dur: float = 1.2, vel: float = 0.6, pan: float = 0.0) -> np.ndarray:
@@ -390,11 +423,12 @@ def build_pruebas():
     os.makedirs(os.path.join(RAW_PACKS, "Pruebas_MusicaRef"), exist_ok=True)
     ref_in = os.path.join(BASE, "musica_ref.wav")
     ref_out = os.path.join(RAW_PACKS, "Pruebas_MusicaRef", "prueba_04_musica_restaurada.wav")
-    subprocess.run([
-        "ffmpeg", "-y", "-ss", "4.0", "-t", "18.0", "-i", ref_in,
-        "-af", "highpass=f=45,equalizer=f=110:t=q:w=1.2:g=7,equalizer=f=2400:t=q:w=1.5:g=-4,equalizer=f=6500:t=q:w=1.2:g=4,stereotools=mlev=0.9:slev=1.1,aecho=0.8:0.88:22:0.18,afade=t=in:st=0:d=0.4,afade=t=out:st=17.4:d=0.6",
-        "-ar", "48000", "-ac", "2", "-c:a", "pcm_f32le", ref_out,
-    ], check=True, capture_output=True)
+    if os.path.exists(ref_in):
+        subprocess.run([
+            "ffmpeg", "-y", "-ss", "4.0", "-t", "18.0", "-i", ref_in,
+            "-af", "highpass=f=45,equalizer=f=110:t=q:w=1.2:g=7,equalizer=f=2400:t=q:w=1.5:g=-4,equalizer=f=6500:t=q:w=1.2:g=4,stereotools=mlev=0.9:slev=1.1,aecho=0.8:0.88:22:0.18,afade=t=in:st=0:d=0.4,afade=t=out:st=17.4:d=0.6",
+            "-ar", "48000", "-ac", "2", "-c:a", "pcm_f32le", ref_out,
+        ], check=True, capture_output=True)
 
 
 # ==============================================================================

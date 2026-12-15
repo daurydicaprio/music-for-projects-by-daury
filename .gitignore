@@ -5,3 +5,9 @@ raw*/
 out*/
 musica_ref.wav
 .DS_Store
+
+# Archivos de trabajo locales (no subir a GitHub / GitHub Pages)
+projects/09-inspiracion-y-referencias/music-original-rehecha.wav
+projects/09-inspiracion-y-referencias/music-original-rehecha.md
+projects/09-inspiracion-y-referencias/audacity-desde-cero/
+scripts/render_musiva_v4.py

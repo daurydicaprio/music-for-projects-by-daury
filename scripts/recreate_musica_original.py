@@ -259,7 +259,7 @@ def synth_clavinet_funk(notes: list[str], dur: float, vel: float = 0.42, pan: fl
             if f * h < 8800.0:
                 w = (1.0 / (h ** 0.82)) * (1.25 if h in (2, 3, 5) else 0.85)
                 s += w * np.sin(2 * np.pi * h * f * tr) * np.exp(-tr * (2.6 + 1.4 * h))
-        mono[ofs:] += np.tanh(1.38 * s) / max(1.0, len(notes) ** 0.8)
+        mono[ofs:] += np.tanh(1.18 * s) / max(1.0, len(notes) ** 0.8)
 
     sos_bp = signal.butter(2, [380.0, 4700.0], btype="band", fs=SR, output="sos")
     mono = signal.sosfilt(sos_bp, mono)
@@ -343,7 +343,11 @@ def synth_guitar_chicka(vel: float = 0.20, pan: float = 0.28, rng=None) -> np.nd
     sos = signal.butter(2, [1400.0, 5200.0], btype="band", fs=SR, output="sos")
     mono = signal.sosfilt(sos, mono)
     mono /= np.max(np.abs(mono)) + 1e-9
-    return pan_stereo(mono * vel, pan)
+    atk = 1.0 - np.exp(-t / 0.0018)
+    rel = np.ones(n)
+    rl = min(n, int(0.005 * SR))
+    rel[-rl:] = np.linspace(1.0, 0.0, rl)
+    return pan_stereo(mono * atk * rel * vel, pan)
 
 
 def synth_nu_disco_bass(note: str, dur: float, vel: float = 0.76, pop: bool = False) -> np.ndarray:
@@ -438,7 +442,7 @@ def synth_disco_hihat(vel: float = 0.24, open_dur: float = 0.0, pan: float = -0.
     air = rng.standard_normal(n)
     raw = 0.30 * metal + 0.70 * air
     lo_cut = 4800.0 if is_open else 6300.0
-    sos = signal.butter(2, [lo_cut, 14600.0], btype="band", fs=SR, output="sos")
+    sos = signal.butter(2, [lo_cut, 12500.0], btype="band", fs=SR, output="sos")
     sig = signal.sosfilt(sos, raw)
 
     if is_open:
@@ -447,7 +451,7 @@ def synth_disco_hihat(vel: float = 0.24, open_dur: float = 0.0, pan: float = -0.
         choke = np.where(t <= open_dur, 1.0, np.exp(-(t - open_dur) / 0.009))
         env = atk * decay * choke
     else:
-        env = (1.0 - np.exp(-t / 0.0008)) * np.exp(-84.0 * t)
+        env = (1.0 - np.exp(-t / 0.0018)) * np.exp(-84.0 * t)
 
     return pan_stereo(sig * env * vel, pan)
 
@@ -590,7 +594,7 @@ def render_variant(mode: str) -> np.ndarray:
                     add_stereo_wrap(harm_bus, synth_strat_funk_chop(gtr_v, 1.35 * STEP, 0.30 * v_w, 0.24, rng), t_s(t0, s_idx))
 
                 elif mode == "upbeat_clav":
-                    add_stereo_wrap(harm_bus, synth_clavinet_funk(ep_v, dur_st * STEP, 0.44 * v_w, -0.18), t_s(t0, s_idx))
+                    add_stereo_wrap(harm_bus, synth_clavinet_funk(ep_v, dur_st * STEP, 0.40 * v_w, -0.18), t_s(t0, s_idx))
                     add_stereo_wrap(harm_bus, synth_poly_synth_brass_stab(hook_v, dur_st * STEP, 0.32 * v_w, -0.14), t_s(t0, s_idx))
                     add_stereo_wrap(harm_bus, synth_nu_disco_piano_chop(hook_v, 1.4 * STEP, 0.40 * v_w, 0.08, rng), t_s(t0, s_idx))
                     add_stereo_wrap(harm_bus, synth_strat_funk_chop(gtr_v, 1.45 * STEP, 0.52 * v_w, 0.28, rng), t_s(t0, s_idx))
@@ -664,6 +668,18 @@ def render_variant(mode: str) -> np.ndarray:
     thresh = 0.26
     gr = np.where(rms_env > thresh, (thresh / rms_env) ** 0.24, 1.0)
     mix *= gr[:, None]
+
+    # Control de picos transparente (lookahead suave) para mantener loudnorm en modo lineal (Peak <= -1.8 dBFS)
+    from scipy.ndimage import maximum_filter1d
+    pk_ceil = 1.24
+    pk_env = maximum_filter1d(np.max(np.abs(mix), axis=1), size=int(0.004 * SR) | 1)
+    k_len = int(0.006 * SR) | 1
+    ker = np.hanning(k_len + 2)[1:-1]
+    ker /= np.sum(ker)
+    pk_smooth = np.maximum(pk_env, np.convolve(pk_env, ker, mode="same"))
+    pk_gr = np.where(pk_smooth > pk_ceil, pk_ceil / (pk_smooth + 1e-12), 1.0)
+    pk_gr = np.convolve(pk_gr, ker, mode="same")
+    mix *= pk_gr[:, None]
 
     # Limpieza subsónica en búfer doble 2x (sin salto de fase en frontera)
     sos_sub = signal.butter(2, 32.0, btype="high", fs=SR, output="sos")
