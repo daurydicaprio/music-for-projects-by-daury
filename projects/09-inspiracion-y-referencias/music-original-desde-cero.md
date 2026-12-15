@@ -2,7 +2,7 @@
 
 [Escuchar la interpretación nueva](music-original-desde-cero.wav) · [Comparar con la versión aprobada](music-original-rehecha.wav) · [Abrir el generador](../../scripts/music_original_desde_cero.py)
 
-**Para editar en Audacity** · [Abrir la lista de pistas](audacity-desde-cero/abrir-en-audacity.lof) · [Marcas de escucha](audacity-desde-cero/escucha.txt) · [Las 16 notas principales](audacity-desde-cero/melodia.txt) · [Partitura detallada en CSV](audacity-desde-cero/partitura.csv)
+**Para editar en Audacity** · [Carpeta con los 13 FLAC](audacity-desde-cero/) · [Lista de pistas LOF](audacity-desde-cero/abrir-en-audacity.lof) · [Marcas de escucha](audacity-desde-cero/escucha.txt) · [Las 16 notas principales](audacity-desde-cero/melodia.txt) · [Partitura detallada en CSV](audacity-desde-cero/partitura.csv)
 
 La composición y el ritmo proceden de la referencia. Esta interpretación se genera íntegramente en Python. Durante la transcripción se analizaron la grabación y la versión aprobada para estimar las notas, la afinación, los ataques y el volumen relativo de los instrumentos. Los timbres son aproximaciones diseñadas para esta versión.
 
@@ -12,10 +12,12 @@ El generador contiene una partitura y sintetizadores. **Puede producir el WAV si
 
 Empieza por **0,285–0,613 s**. La pista 06 toca un Mi5 de 253 ms. A los 0,462 s entra otro Mi5 en la pista 07a, cuando al primero aún le quedan 76 ms. El segundo termina 75 ms después del primero. Los dos ataques pueden percibirse como una sola nota larga. Es una hipótesis que se puede probar sin modificar el WAV.
 
-1. En Audacity, usa **Archivo → Abrir** y elige [abrir-en-audacity.lof](audacity-desde-cero/abrir-en-audacity.lof). Conserva los FLAC en esa misma carpeta. También puedes importar juntos los 13 FLAC en un proyecto vacío. Usa solo uno de los dos métodos y deja fuera el WAV estéreo para evitar duplicar la mezcla. [Guía de listas LOF](https://manual.audacityteam.org/man/lof_files.html).
+1. Crea un proyecto vacío. Usa **Archivo → Importar → Audio** (`Ctrl+Mayús+I` en Linux) y selecciona juntos los 13 archivos `.flac` de [audacity-desde-cero](audacity-desde-cero/). Quedarán alineados desde el segundo cero como pistas separadas en una sola ventana. Seleccionar los FLAC desde **Archivo → Abrir** puede abrir un proyecto por archivo. Para cargar la lista de una vez, selecciona únicamente `abrir-en-audacity.lof` en el diálogo de importación y conserva los FLAC en la misma carpeta. [Importar audio](https://manual.audacityteam.org/man/file_menu_import.html) · [Guía de listas LOF](https://manual.audacityteam.org/man/lof_files.html).
 2. Usa **Archivo → Importar → Etiquetas** para añadir [escucha.txt](audacity-desde-cero/escucha.txt). Puedes importar [melodia.txt](audacity-desde-cero/melodia.txt) como segunda pista de etiquetas. Ambas usan segundos desde el inicio del audio. [Guía de etiquetas](https://manual.audacityteam.org/man/importing_and_exporting_labels.html).
 3. Reproduce el primer segundo en bucle. Silencia **07a-Respuesta-Mi5** y vuelve a activarla. Si la nota sigue sonando larga, prueba por separado **07b-Respuesta-Mi4**, **05-Cuerdas** y **04-Teclado**. Para identificar la melodía por sí sola, usa **Solo** en 06.
 4. Si encuentras la voz, guarda una copia del proyecto y usa la [herramienta de envolvente](https://manual.audacityteam.org/man/envelope_tool.html) para bajar suavemente el final de esa nota. Conserva la duración de la pista para que las demás sigan sincronizadas. Puedes dejar la mezcla tal como está si prefieres el sonido original.
+
+Usa **Archivo → Guardar proyecto** para reunir las pistas y las etiquetas en un solo archivo editable `.aup3`. [Guardar un proyecto de Audacity](https://manual.audacityteam.org/man/file_menu_save_project.html).
 
 La sesión cubre **una vuelta completa de 8,96 s**. El WAV de 3:35,04 contiene 24 vueltas idénticas. Para llevar un cambio a toda la pieza, exporta los 8,96 s completos y repite esa vuelta 23 veces más. Hay sonidos que cruzan el final del bucle, por lo que conviene escuchar también la unión.
 

@@ -2,7 +2,6 @@
 
 Sólo necesita NumPy, SciPy y FFmpeg. No carga muestras, grabaciones ni
 espectrogramas. Usa --output para elegir otro WAV sin sobrescribir uno previo.
-Con --v2 se omite la respuesta Mi5 del primer pulso de cada compás.
 """
 import argparse
 from pathlib import Path
@@ -342,18 +341,13 @@ SCORE = (
 )
 
 
-def instruments(rng, first_answers=None):
+def instruments(rng):
     tracks = {name:np.zeros((N,2)) for name in ("chords","strings","tune","grace")}
-    for i, (start, phrases) in enumerate(zip(BEATS, SCORE, strict=True)):
+    for start, phrases in zip(BEATS, SCORE, strict=True):
         for track, kind, delay_ms, length_ms, notes in phrases:
             for j, (midi, velocity) in enumerate(notes):
                 pos = start + delay_ms/1000 + j*.0022
-                bus = tracks[track]
-                if (first_answers is not None and i % 4 == 0 and
-                        (track, kind, midi) == ('grace', 'answer', 76)):
-                    # Sintetizar igualmente para conservar el azar de las demás voces.
-                    bus = first_answers
-                voice(bus, rng, kind, pos, midi, length_ms/1000, velocity/100)
+                voice(tracks[track], rng, kind, pos, midi, length_ms/1000, velocity/100)
     return tuple(tracks.values())
 
 
@@ -421,17 +415,11 @@ def percussion(rng):
     return hits, hats, fills
 
 
-def stems(v2=False):
+def stems():
     rng = np.random.default_rng(409)
     names = ('bass','kick','shell','chords','strings','tune','grace','hits','hats','fills')
-    answers = np.zeros((N,2)) if v2 else None
-    audio = (*foundation(), *instruments(rng, answers), *percussion(rng))
-    parts = dict(zip(names, audio, strict=True))
-    if v2:
-        # Conservar el nivel de la versión inicial, sin realzar los demás adornos.
-        ref = parts['grace'] + answers
-        parts['grace'] = parts['grace'] / np.sqrt(np.mean(ref*ref))
-    return {n:w if v2 and n == 'grace' else normalize(w) for n,w in parts.items()}
+    audio = (*foundation(), *instruments(rng), *percussion(rng))
+    return {n:normalize(w) for n,w in zip(names,audio)}
 
 
 LEVELS = {
@@ -508,13 +496,11 @@ def export(mix, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path)
-    parser.add_argument("--v2", action="store_true", help="Omitir cuatro respuestas de Mi5")
-    args = parser.parse_args()
-    path = args.output or (DEFAULT.with_stem(DEFAULT.stem + "-v2") if args.v2 else DEFAULT)
+    parser.add_argument("--output", type=Path, default=DEFAULT)
+    path = parser.parse_args().output
     if path.exists():
         raise FileExistsError(f"{path} ya existe. Usa --output con otro nombre.")
-    export(master(stems(v2=args.v2)), path)
+    export(master(stems()), path)
 
 
 if __name__ == "__main__":
